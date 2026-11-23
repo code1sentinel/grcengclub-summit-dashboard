@@ -37,3 +37,7 @@ __pycache__/
 # Recalculated copies from LibreOffice or similar
 *_recalc.xlsx
 /_recalc/
+.neon
+
+# Build output (rebuild with npm run build)
+dist/
