@@ -1,0 +1,35 @@
+{
+  "name": "summit-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GRC Engineering Club Summit 2027 dashboard: Node app on Neon (optional path alongside the Google Sheet).",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "vite build --config app/vite.config.mjs",
+    "start": "node --env-file-if-exists=.env.local app/server/index.mjs",
+    "dev": "npm run build && npm start",
+    "db:migrate": "node --env-file-if-exists=.env.local app/db/migrate.mjs",
+    "db:seed": "node --env-file-if-exists=.env.local app/db/seed.mjs",
+    "db:setup": "npm run db:migrate && npm run db:seed",
+    "test:kpis": "node app/scripts/test-kpis.mjs",
+    "test:realtime": "node --env-file-if-exists=.env.local app/scripts/test-realtime.mjs",
+    "test:e2e": "node --env-file-if-exists=.env.local app/scripts/test-e2e.mjs"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.6",
+    "@neon/env": "^2.1.9",
+    "@neon/realtime": "^0.2.1",
+    "@neondatabase/serverless": "^1.2.1",
+    "csv-parse": "^7.0.3",
+    "express": "^5.3.0",
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "lucide": "^1.78.0",
+    "playwright-core": "^1.65.1",
+    "vite": "^8.3.8"
+  }
+}
