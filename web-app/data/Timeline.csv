@@ -1,0 +1,16 @@
+Milestone ID,Milestone,Category,Owner,Days before event,Status,Due date,Overdue,Days until due,Notes
+T-01,Venue shortlist agreed,Venue,Alex Rivera,270,Complete,2026-06-18,FALSE,-158,EXAMPLE — three venues compared.
+T-02,Call for speakers opens,Speakers,Jordan Blake,240,Complete,2026-07-18,FALSE,-128,EXAMPLE — linked from the summit speak page.
+T-03,Sponsor prospectus published,Sponsors,Sam Okonkwo,210,Complete,2026-08-17,FALSE,-98,EXAMPLE
+T-04,Registration opens,Registrations,Riley Chen,180,Complete,2026-09-16,FALSE,-68,EXAMPLE
+T-05,Call for speakers closes,Speakers,Jordan Blake,150,Complete,2026-10-16,FALSE,-38,EXAMPLE — a key deadline on the Timeline tab.
+T-06,Speaker review complete,Speakers,Jordan Blake,120,In progress,2026-11-15,TRUE,-8,EXAMPLE — deliberately overdue to demonstrate the flag.
+T-07,Early-bird registration ends,Registrations,Riley Chen,100,Not started,2026-12-05,FALSE,12,EXAMPLE
+T-08,Promotion campaign starts,Promotion,Riley Chen,90,Not started,2026-12-15,FALSE,22,EXAMPLE — another key deadline.
+T-09,Speakers confirmed,Speakers,Jordan Blake,80,In progress,2026-12-25,FALSE,32,EXAMPLE
+T-10,Agenda locked,Agenda,Jordan Blake,70,Not started,2027-01-04,FALSE,42,EXAMPLE — a key deadline on the Timeline tab.
+T-11,Sponsor deliverables confirmed,Sponsors,Sam Okonkwo,45,Not started,2027-01-29,FALSE,67,"EXAMPLE — logos, booths, sessions."
+T-12,Run of show locked,Agenda,Alex Rivera,14,Not started,2027-03-01,FALSE,98,EXAMPLE
+T-13,Day-of briefing,Venue,Alex Rivera,1,Not started,2027-03-14,FALSE,111,EXAMPLE
+T-14,Post-event survey sent,Post-event,Riley Chen,-2,Not started,2027-03-17,FALSE,114,EXAMPLE — due two days after the event.
+T-15,Recordings published,Post-event,Alex Rivera,-14,Not started,2027-03-29,FALSE,126,EXAMPLE

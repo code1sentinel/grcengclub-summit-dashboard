@@ -1,0 +1,13 @@
+Line ID,Category,Description,Budgeted,Spent,Remaining,Owner,Notes
+B-01,Venue,Main hall deposit and remainder,12000,2000,10000,Alex Rivera,Deposit paid. EXAMPLE
+B-02,Catering,"Lunch, breaks, dietary buffer",8000,0,8000,Alex Rivera,EXAMPLE
+B-03,AV and recording,"Mics, livestream, two room kits",4500,0,4500,Alex Rivera,EXAMPLE
+B-04,Speaker travel,"A capped contribution, not full cost",6000,0,6000,Jordan Blake,EXAMPLE
+B-05,Software and tools,"Registration, captioning, forms",1200,480,720,Riley Chen,EXAMPLE — annual tools already partly paid.
+B-06,Swag,"Badges, lanyards, modest merch",2500,0,2500,Riley Chen,EXAMPLE
+B-07,Marketing,"Ads, design, closed captions on promo",3000,750,2250,Riley Chen,EXAMPLE
+B-08,Insurance,Event liability,800,800,0,Alex Rivera,EXAMPLE — paid.
+B-09,Accessibility,"Captions, quiet room, travel support fund",1000,0,1000,Alex Rivera,EXAMPLE
+B-10,Post-event,Editing and hosting recordings,1500,0,1500,Alex Rivera,EXAMPLE
+B-11,Volunteers,Meals and thank-you gifts,800,0,800,Alex Rivera,EXAMPLE
+B-12,Contingency,Ten-percent-ish reserve,2500,0,2500,Alex Rivera,EXAMPLE

@@ -1,0 +1,18 @@
+Setting,Value,Notes
+Event name,GRC Engineering Club Summit 2027,Used in the dashboard title and the weekly Slack summary.
+Event month,March 2027,The known month. The exact day is still to be confirmed.
+Event date (placeholder),2027-03-15,EXAMPLE PLACEHOLDER — not the confirmed date.
+Time zone,America/New_York,US Eastern. Use a tz database name.
+Location,To be confirmed,"EXAMPLE — city and venue, once known."
+Currency,USD,Used for budget and sponsor amounts.
+Registration target,300,EXAMPLE — change me.
+Confirmed speakers target,12,EXAMPLE — change me.
+Sponsor revenue target,50000,EXAMPLE — change me.
+Planned agenda slots,16,EXAMPLE — session slots you intend to fill.
+Headline KPI 1,registrations_vs_target,Must match a KPI ID in the catalog.
+Headline KPI 2,speakers_confirmed_vs_target,
+Headline KPI 3,sponsors_vs_target,
+Headline KPI 4,milestones_overdue,
+Headline KPI 5,agenda_slots_unfilled,
+Data label,EXAMPLE DATA,Keep this wording until every tab holds real data.
+Post-event data is simulated,Yes,Example data until the summit happens.

@@ -1,0 +1,39 @@
+KPI ID,Label,Value,Unit,Snapshot date
+days_to_event,Days to event,112,days,2026-11-23
+milestones_total,Milestones on the plan,15,count,2026-11-23
+milestones_complete,Milestones complete,5,count,2026-11-23
+milestones_overdue,Milestones overdue,1,count,2026-11-23
+milestones_due_14d,Milestones due in the next 14 days,1,count,2026-11-23
+speakers_in_pipeline,Speakers in the pipeline,20,count,2026-11-23
+speakers_proposed,Proposals received (Proposed),5,count,2026-11-23
+speakers_under_review,Under review,4,count,2026-11-23
+speakers_accepted,Accepted (awaiting confirm),3,count,2026-11-23
+speakers_confirmed,Confirmed speakers,8,count,2026-11-23
+speakers_confirmed_vs_target,Confirmed speakers vs target,0.6667,ratio,2026-11-23
+bios_outstanding,Bios still outstanding,1,count,2026-11-23
+headshots_outstanding,Headshots still outstanding,3,count,2026-11-23
+slides_outstanding,Slides still outstanding,6,count,2026-11-23
+agenda_slots_planned,Planned agenda slots,16,count,2026-11-23
+agenda_slots_filled,Agenda slots filled,10,count,2026-11-23
+agenda_slots_tentative,Agenda slots tentative,3,count,2026-11-23
+agenda_slots_unfilled,Agenda slots unfilled,3,count,2026-11-23
+registrations_total,Registrations received,92,count,2026-11-23
+registrations_target,Registration target,300,count,2026-11-23
+registrations_vs_target,Registrations vs target,0.3067,ratio,2026-11-23
+registrations_last_7d,Registrations in the last 7 days,14,count,2026-11-23
+registrations_cancelled,Cancelled registrations,5,count,2026-11-23
+sponsors_committed_count,Sponsors committed,4,count,2026-11-23
+sponsors_committed_amount,Sponsor amount committed,33500,currency,2026-11-23
+sponsors_target,Sponsor revenue target,50000,currency,2026-11-23
+sponsors_vs_target,Sponsor amount vs target,0.67,ratio,2026-11-23
+budget_budgeted,Total budgeted,43800,currency,2026-11-23
+budget_spent,Total spent,4030,currency,2026-11-23
+budget_remaining,Budget remaining,39770,currency,2026-11-23
+budget_spent_vs_budget,Spent vs budget,0.092,ratio,2026-11-23
+tasks_open,Open tasks,7,count,2026-11-23
+tasks_overdue,Overdue tasks,1,count,2026-11-23
+risks_open,Open or mitigating risks,4,count,2026-11-23
+attendance_total,Attendance (post-event),81,count,2026-11-23
+no_show_rate,No-show rate (post-event),0.1196,ratio,2026-11-23
+feedback_score,Feedback score (post-event),4.4,score,2026-11-23
+recording_views,Recording views (post-event),1520,count,2026-11-23

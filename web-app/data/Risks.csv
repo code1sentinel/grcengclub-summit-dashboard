@@ -1,0 +1,6 @@
+Risk ID,Risk,Likelihood,Impact,Owner,Status,Mitigation
+R-01,Agenda still has unfilled technical slots close to lock date,Medium,High,Jordan Blake,Open,Keep a waitlist; convert one accepted speaker; shorten the day if needed. EXAMPLE
+R-02,Sponsor revenue lands short of target,Medium,High,Sam Okonkwo,Mitigating,Pipeline two Gold conversations; have a reduced-budget plan. EXAMPLE
+R-03,Captioning or AV vendor unavailable in March,Low,High,Alex Rivera,Open,Get quotes from two vendors by mid-December. EXAMPLE
+R-04,Registration pace slower than the early-bird plan,Medium,Medium,Riley Chen,Open,Watch the weekly number; bring promotion start forward if needed. EXAMPLE
+R-05,A confirmed keynote withdraws,Low,High,Jordan Blake,Closed,Backup speaker identified in the accepted pool. EXAMPLE — treated as closed for now.

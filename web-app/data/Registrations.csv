@@ -1,0 +1,101 @@
+Registration ID,Registered date,Ticket type,Status,Country,Time zone,Source / UTM,Organization type,Attendee name,Email,Data label
+RG-001,2026-09-18,Regular,Registered,France,Europe/Paris,partner,Student,Eden Park,eden.park.034@example.com,EXAMPLE DATA
+RG-002,2026-09-23,Early bird,Registered,United States,America/New_York,speaker-share,Public sector,Harper Udo,harper.udo.058@example.com,EXAMPLE DATA
+RG-003,2026-09-23,Early bird,Registered,United States,America/New_York,newsletter,Vendor,Shay Vega,shay.vega.098@example.com,EXAMPLE DATA
+RG-004,2026-09-25,Regular,Registered,United Kingdom,Europe/London,newsletter,Student,Cora Inoue,cora.inoue.008@example.com,EXAMPLE DATA
+RG-005,2026-09-27,Regular,Registered,Spain,Europe/Madrid,slack-community,Student,Harper Khan,harper.khan.049@example.com,EXAMPLE DATA
+RG-006,2026-09-29,Early bird,Registered,Brazil,America/Sao_Paulo,direct,Practitioner,Harper Vega,harper.vega.053@example.com,EXAMPLE DATA
+RG-007,2026-09-30,Early bird,Registered,United States,America/Los_Angeles,speaker-share,Other,Gray Park,gray.park.027@example.com,EXAMPLE DATA
+RG-008,2026-10-03,Regular,Registered,United States,America/New_York,slack-community,Independent,Quinn Berg,quinn.berg.061@example.com,EXAMPLE DATA
+RG-009,2026-10-04,Early bird,Registered,United States,America/New_York,newsletter,Other,Yael Young,yael.young.060@example.com,EXAMPLE DATA
+RG-010,2026-10-05,Early bird,Registered,United States,America/New_York,direct,Independent,Harper Park,harper.park.032@example.com,EXAMPLE DATA
+RG-011,2026-10-06,Regular,Registered,United States,America/New_York,linkedin,Practitioner,Gray Das,gray.das.047@example.com,EXAMPLE DATA
+RG-012,2026-10-06,Regular,Registered,Singapore,Asia/Singapore,google,Practitioner,Blake Owens,blake.owens.048@example.com,EXAMPLE DATA
+RG-013,2026-10-06,Early bird,Registered,United States,America/New_York,newsletter,Public sector,Casey Sato,casey.sato.096@example.com,EXAMPLE DATA
+RG-014,2026-10-07,Regular,Registered,United States,America/New_York,linkedin,Other,Eden Diaz,eden.diaz.019@example.com,EXAMPLE DATA
+RG-015,2026-10-07,Regular,Registered,United States,America/New_York,slack-community,Other,Blake Moreau,blake.moreau.038@example.com,EXAMPLE DATA
+RG-016,2026-10-07,Regular,Registered,Germany,Europe/Berlin,linkedin,Vendor,Reese Choi,reese.choi.042@example.com,EXAMPLE DATA
+RG-017,2026-10-07,Volunteer,Registered,United States,America/New_York,speaker-share,Vendor,Oak Garcia,oak.garcia.088@example.com,EXAMPLE DATA
+RG-018,2026-10-09,Regular,Registered,United States,America/New_York,newsletter,Other,Kendall Das,kendall.das.055@example.com,EXAMPLE DATA
+RG-019,2026-10-10,Early bird,Registered,United States,America/New_York,linkedin,Other,Shay Ellis,shay.ellis.013@example.com,EXAMPLE DATA
+RG-020,2026-10-12,Early bird,Registered,United States,America/New_York,linkedin,Independent,Indigo Owens,indigo.owens.067@example.com,EXAMPLE DATA
+RG-021,2026-10-12,Regular,Registered,Canada,America/Vancouver,newsletter,Practitioner,Wren Haddad,wren.haddad.080@example.com,EXAMPLE DATA
+RG-022,2026-10-12,Early bird,Registered,Germany,Europe/Berlin,newsletter,Other,Amir Park,amir.park.082@example.com,EXAMPLE DATA
+RG-023,2026-10-14,Volunteer,Registered,United States,America/New_York,slack-community,Independent,Yael Turner,yael.turner.074@example.com,EXAMPLE DATA
+RG-024,2026-10-16,Early bird,Registered,Spain,Europe/Madrid,twitter,Practitioner,Quinn Diaz,quinn.diaz.004@example.com,EXAMPLE DATA
+RG-025,2026-10-16,Sponsor,Cancelled,Ireland,Europe/Dublin,partner,Corporate,Marlow Choi,marlow.choi.029@example.com,EXAMPLE DATA
+RG-026,2026-10-16,Early bird,Registered,United States,America/New_York,speaker-share,Vendor,Marlow Zimmerman,marlow.zimmerman.070@example.com,EXAMPLE DATA
+RG-027,2026-10-17,Regular,Registered,Ireland,Europe/Dublin,slack-community,Independent,Tatum Khan,tatum.khan.062@example.com,EXAMPLE DATA
+RG-028,2026-10-18,Early bird,Registered,United Kingdom,Europe/London,partner,Corporate,Indigo Vega,indigo.vega.006@example.com,EXAMPLE DATA
+RG-029,2026-10-18,Early bird,Registered,Ireland,Europe/Dublin,speaker-share,Student,Oak Lang,oak.lang.075@example.com,EXAMPLE DATA
+RG-030,2026-10-19,Early bird,Registered,United Kingdom,Europe/London,newsletter,Student,Noel Young,noel.young.054@example.com,EXAMPLE DATA
+RG-031,2026-10-20,Regular,Registered,United States,America/Denver,direct,Public sector,Gray Jensen,gray.jensen.081@example.com,EXAMPLE DATA
+RG-032,2026-10-21,Regular,Registered,Australia,Australia/Sydney,direct,Practitioner,Val Choi,val.choi.026@example.com,EXAMPLE DATA
+RG-033,2026-10-21,Regular,Registered,United States,America/New_York,google,Public sector,Quinn Vega,quinn.vega.031@example.com,EXAMPLE DATA
+RG-034,2026-10-21,Volunteer,Registered,Australia,Australia/Sydney,partner,Public sector,Uma Inoue,uma.inoue.057@example.com,EXAMPLE DATA
+RG-035,2026-10-22,Regular,Registered,Canada,America/Vancouver,linkedin,Independent,Zion Vega,zion.vega.023@example.com,EXAMPLE DATA
+RG-036,2026-10-23,Regular,Cancelled,Australia,Australia/Sydney,partner,Practitioner,Alex Rostova,alex.rostova.037@example.com,EXAMPLE DATA
+RG-037,2026-10-23,Regular,Registered,Netherlands,Europe/Amsterdam,slack-community,Student,Noel Rostova,noel.rostova.063@example.com,EXAMPLE DATA
+RG-038,2026-10-23,Sponsor,Registered,Spain,Europe/Madrid,newsletter,Student,Alex Bennett,alex.bennett.077@example.com,EXAMPLE DATA
+RG-039,2026-10-24,Regular,Registered,United States,America/New_York,slack-community,Vendor,Casey Costa,casey.costa.009@example.com,EXAMPLE DATA
+RG-040,2026-10-24,Early bird,Registered,Spain,Europe/Madrid,google,Independent,Val Young,val.young.044@example.com,EXAMPLE DATA
+RG-041,2026-10-24,Regular,Registered,Germany,Europe/Berlin,speaker-share,Independent,Shay Sato,shay.sato.068@example.com,EXAMPLE DATA
+RG-042,2026-10-24,Regular,Registered,Canada,America/Toronto,newsletter,Student,Cora Turner,cora.turner.076@example.com,EXAMPLE DATA
+RG-043,2026-10-24,Sponsor,Registered,India,Asia/Kolkata,newsletter,Practitioner,Marlow Das,marlow.das.086@example.com,EXAMPLE DATA
+RG-044,2026-10-24,Regular,Registered,United States,America/New_York,slack-community,Other,Blake Berg,blake.berg.093@example.com,EXAMPLE DATA
+RG-045,2026-10-25,Volunteer,Registered,United States,America/New_York,linkedin,Corporate,Dev Sato,dev.sato.069@example.com,EXAMPLE DATA
+RG-046,2026-10-26,Regular,Registered,Canada,America/Toronto,slack-community,Public sector,Wren Turner,wren.turner.003@example.com,EXAMPLE DATA
+RG-047,2026-10-26,Regular,Waitlist,Canada,America/Vancouver,linkedin,Public sector,Drew Garcia,drew.garcia.012@example.com,EXAMPLE DATA
+RG-048,2026-10-26,Regular,Registered,India,Asia/Kolkata,linkedin,Independent,Alex Park,alex.park.045@example.com,EXAMPLE DATA
+RG-049,2026-10-27,Early bird,Registered,France,Europe/Paris,linkedin,Corporate,Oak Bennett,oak.bennett.024@example.com,EXAMPLE DATA
+RG-050,2026-10-27,Early bird,Registered,Singapore,Asia/Singapore,linkedin,Independent,Yael Garcia,yael.garcia.084@example.com,EXAMPLE DATA
+RG-051,2026-10-28,Sponsor,Registered,United States,America/New_York,linkedin,Independent,Amir Inoue,amir.inoue.001@example.com,EXAMPLE DATA
+RG-052,2026-10-29,Regular,Registered,Canada,America/Vancouver,partner,Other,Uma Zimmerman,uma.zimmerman.028@example.com,EXAMPLE DATA
+RG-053,2026-10-29,Sponsor,Registered,Ireland,Europe/Dublin,slack-community,Public sector,Amir Sato,amir.sato.051@example.com,EXAMPLE DATA
+RG-054,2026-10-30,Regular,Registered,Spain,Europe/Madrid,partner,Public sector,Drew Adler,drew.adler.035@example.com,EXAMPLE DATA
+RG-055,2026-10-30,Regular,Waitlist,United States,America/New_York,direct,Corporate,Uma Rostova,uma.rostova.065@example.com,EXAMPLE DATA
+RG-056,2026-10-30,Early bird,Registered,United States,America/New_York,newsletter,Independent,Uma Khan,uma.khan.092@example.com,EXAMPLE DATA
+RG-057,2026-10-31,Regular,Registered,United States,America/New_York,slack-community,Public sector,Finley Udo,finley.udo.022@example.com,EXAMPLE DATA
+RG-058,2026-10-31,Early bird,Registered,United States,America/Chicago,slack-community,Public sector,Casey Lang,casey.lang.050@example.com,EXAMPLE DATA
+RG-059,2026-11-01,Speaker,Registered,India,Asia/Kolkata,linkedin,Public sector,Blake Ellis,blake.ellis.030@example.com,EXAMPLE DATA
+RG-060,2026-11-02,Regular,Registered,United States,America/Chicago,twitter,Independent,Dev Moreau,dev.moreau.018@example.com,EXAMPLE DATA
+RG-061,2026-11-02,Sponsor,Registered,Canada,America/Vancouver,slack-community,Student,Oak Berg,oak.berg.085@example.com,EXAMPLE DATA
+RG-062,2026-11-03,Speaker,Registered,United Kingdom,Europe/London,speaker-share,Public sector,Quinn Adler,quinn.adler.040@example.com,EXAMPLE DATA
+RG-063,2026-11-04,Early bird,Registered,United States,America/New_York,direct,Independent,Eden Vega,eden.vega.020@example.com,EXAMPLE DATA
+RG-064,2026-11-04,Early bird,Registered,Germany,Europe/Berlin,speaker-share,Corporate,Amir Vega,amir.vega.059@example.com,EXAMPLE DATA
+RG-065,2026-11-04,Regular,Registered,France,Europe/Paris,direct,Public sector,Wren Nilsen,wren.nilsen.090@example.com,EXAMPLE DATA
+RG-066,2026-11-05,Regular,Registered,Singapore,Asia/Singapore,speaker-share,Independent,Marlow Quincy,marlow.quincy.033@example.com,EXAMPLE DATA
+RG-067,2026-11-06,Regular,Registered,United States,America/New_York,slack-community,Student,Blake Das,blake.das.064@example.com,EXAMPLE DATA
+RG-068,2026-11-06,Regular,Registered,United States,America/New_York,twitter,Other,Harper Quincy,harper.quincy.097@example.com,EXAMPLE DATA
+RG-069,2026-11-07,Regular,Registered,United States,America/New_York,newsletter,Public sector,Casey Jensen,casey.jensen.002@example.com,EXAMPLE DATA
+RG-070,2026-11-07,Regular,Registered,Brazil,America/Sao_Paulo,slack-community,Student,Quinn Walsh,quinn.walsh.039@example.com,EXAMPLE DATA
+RG-071,2026-11-08,Early bird,Registered,Canada,America/Vancouver,newsletter,Other,Reese Berg,reese.berg.021@example.com,EXAMPLE DATA
+RG-072,2026-11-09,Early bird,Registered,Brazil,America/Sao_Paulo,slack-community,Other,Dev Haddad,dev.haddad.056@example.com,EXAMPLE DATA
+RG-073,2026-11-10,Early bird,Registered,Germany,Europe/Berlin,newsletter,Student,Quinn Udo,quinn.udo.014@example.com,EXAMPLE DATA
+RG-074,2026-11-10,Regular,Registered,India,Asia/Kolkata,newsletter,Public sector,Tatum Rostova,tatum.rostova.052@example.com,EXAMPLE DATA
+RG-075,2026-11-10,Sponsor,Registered,India,Asia/Kolkata,speaker-share,Practitioner,Zion Ellis,zion.ellis.071@example.com,EXAMPLE DATA
+RG-076,2026-11-11,Regular,Cancelled,Ireland,Europe/Dublin,direct,Student,Eden Moreau,eden.moreau.005@example.com,EXAMPLE DATA
+RG-077,2026-11-11,Regular,Registered,United Kingdom,Europe/London,direct,Public sector,Bella Costa,bella.costa.036@example.com,EXAMPLE DATA
+RG-078,2026-11-11,Early bird,Registered,United States,America/Chicago,partner,Independent,Drew Zimmerman,drew.zimmerman.073@example.com,EXAMPLE DATA
+RG-079,2026-11-11,Early bird,Registered,United States,America/New_York,slack-community,Student,Marlow Sato,marlow.sato.078@example.com,EXAMPLE DATA
+RG-080,2026-11-11,Volunteer,Registered,Canada,America/Toronto,google,Other,Yael Lang,yael.lang.083@example.com,EXAMPLE DATA
+RG-081,2026-11-12,Early bird,Cancelled,United States,America/New_York,newsletter,Student,Bella Udo,bella.udo.072@example.com,EXAMPLE DATA
+RG-082,2026-11-13,Early bird,Cancelled,United States,America/Chicago,linkedin,Student,Logan Owens,logan.owens.091@example.com,EXAMPLE DATA
+RG-083,2026-11-13,Speaker,Registered,United States,America/Chicago,linkedin,Other,Amir Farouk,amir.farouk.099@example.com,EXAMPLE DATA
+RG-084,2026-11-15,Early bird,Registered,United States,America/New_York,newsletter,Public sector,Casey Adler,casey.adler.007@example.com,EXAMPLE DATA
+RG-085,2026-11-15,Early bird,Registered,United States,America/New_York,linkedin,Corporate,Marlow Lang,marlow.lang.043@example.com,EXAMPLE DATA
+RG-086,2026-11-16,Sponsor,Registered,United States,America/New_York,newsletter,Practitioner,Kendall Diaz,kendall.diaz.089@example.com,EXAMPLE DATA
+RG-087,2026-11-17,Early bird,Registered,United States,America/Denver,partner,Corporate,Quinn Ellis,quinn.ellis.041@example.com,EXAMPLE DATA
+RG-088,2026-11-18,Early bird,Registered,United Kingdom,Europe/London,speaker-share,Public sector,Oak Udo,oak.udo.025@example.com,EXAMPLE DATA
+RG-089,2026-11-18,Regular,Registered,United States,America/New_York,speaker-share,Other,Harper Berg,harper.berg.079@example.com,EXAMPLE DATA
+RG-090,2026-11-18,Volunteer,Registered,United States,America/New_York,slack-community,Corporate,Quinn Rostova,quinn.rostova.100@example.com,EXAMPLE DATA
+RG-091,2026-11-19,Regular,Registered,United States,America/New_York,linkedin,Independent,Tatum Farouk,tatum.farouk.010@example.com,EXAMPLE DATA
+RG-092,2026-11-19,Regular,Registered,United States,America/New_York,linkedin,Independent,Shay Moreau,shay.moreau.095@example.com,EXAMPLE DATA
+RG-093,2026-11-20,Speaker,Registered,United States,America/New_York,slack-community,Independent,Parker Garcia,parker.garcia.015@example.com,EXAMPLE DATA
+RG-094,2026-11-21,Regular,Waitlist,Ireland,Europe/Dublin,twitter,Vendor,Farah Choi,farah.choi.016@example.com,EXAMPLE DATA
+RG-095,2026-11-21,Regular,Registered,United States,America/New_York,slack-community,Student,Marlow Young,marlow.young.017@example.com,EXAMPLE DATA
+RG-096,2026-11-21,Early bird,Registered,Australia,Australia/Sydney,speaker-share,Other,Uma Bennett,uma.bennett.066@example.com,EXAMPLE DATA
+RG-097,2026-11-22,Early bird,Registered,Canada,America/Toronto,linkedin,Student,Finley Adler,finley.adler.011@example.com,EXAMPLE DATA
+RG-098,2026-11-22,Sponsor,Registered,India,Asia/Kolkata,slack-community,Corporate,Finley Jensen,finley.jensen.046@example.com,EXAMPLE DATA
+RG-099,2026-11-22,Regular,Registered,Australia,Australia/Sydney,linkedin,Practitioner,Jules Quincy,jules.quincy.087@example.com,EXAMPLE DATA
+RG-100,2026-11-22,Speaker,Registered,United States,America/New_York,linkedin,Corporate,Finley Zimmerman,finley.zimmerman.094@example.com,EXAMPLE DATA

@@ -1,0 +1,10 @@
+ID,Session,Registered,Attended,No-shows,Feedback score,Feedback responses,Recording views,Notes,Data label
+PE-00,Event overall (not a session),92,81,11,4.4,47,0,EXAMPLE — overall row. Recording views roll up from sessions.,EXAMPLE DATA
+PE-01,Opening keynote: GRC that ships,92,81,11,4.7,44,310,EXAMPLE — simulated post-event figures.,EXAMPLE DATA
+PE-02,Evidence packs without the scavenger hunt,48,41,7,4.5,22,180,EXAMPLE,EXAMPLE DATA
+PE-03,Building a control library that engineers will actually use,51,44,7,4.6,25,210,EXAMPLE,EXAMPLE DATA
+PE-04,Audit-ready pull requests,40,33,7,4.3,18,140,EXAMPLE,EXAMPLE DATA
+PE-05,Workshop: threat modelling a control framework,28,26,2,4.8,20,95,EXAMPLE,EXAMPLE DATA
+PE-06,Panel: what I wish I had automated sooner,80,70,10,4.4,31,260,EXAMPLE,EXAMPLE DATA
+PE-07,Running a community of practice across time zones,74,61,13,4.2,27,175,EXAMPLE,EXAMPLE DATA
+PE-08,Closing conversation,70,58,12,4.5,24,150,EXAMPLE,EXAMPLE DATA

@@ -1,0 +1,28 @@
+Section,ID,Name or description,Field 3,Field 4,Field 5,Field 6,Field 7,Field 8,Field 9
+Budget,B-01,Main hall deposit and remainder,Venue,12000,2000,10000,Alex Rivera,Deposit paid. EXAMPLE,
+Budget,B-02,"Lunch, breaks, dietary buffer",Catering,8000,0,8000,Alex Rivera,EXAMPLE,
+Budget,B-03,"Mics, livestream, two room kits",AV and recording,4500,0,4500,Alex Rivera,EXAMPLE,
+Budget,B-04,"A capped contribution, not full cost",Speaker travel,6000,0,6000,Jordan Blake,EXAMPLE,
+Budget,B-05,"Registration, captioning, forms",Software and tools,1200,480,720,Riley Chen,EXAMPLE — annual tools already partly paid.,
+Budget,B-06,"Badges, lanyards, modest merch",Swag,2500,0,2500,Riley Chen,EXAMPLE,
+Budget,B-07,"Ads, design, closed captions on promo",Marketing,3000,750,2250,Riley Chen,EXAMPLE,
+Budget,B-08,Event liability,Insurance,800,800,0,Alex Rivera,EXAMPLE — paid.,
+Budget,B-09,"Captions, quiet room, travel support fund",Accessibility,1000,0,1000,Alex Rivera,EXAMPLE,
+Budget,B-10,Editing and hosting recordings,Post-event,1500,0,1500,Alex Rivera,EXAMPLE,
+Budget,B-11,Meals and thank-you gifts,Volunteers,800,0,800,Alex Rivera,EXAMPLE,
+Budget,B-12,Ten-percent-ish reserve,Contingency,2500,0,2500,Alex Rivera,EXAMPLE,
+Task,K-01,Send second-round speaker questions,Done,Jordan Blake,110,2026-11-25,FALSE,Speakers,EXAMPLE
+Task,K-02,Finish scoring remaining proposals,In progress,Jordan Blake,120,2026-11-15,TRUE,Speakers,"EXAMPLE — overdue on purpose, to demonstrate the flag."
+Task,K-03,Book captioning vendor,Open,Alex Rivera,60,2027-01-14,FALSE,Venue,EXAMPLE
+Task,K-04,Draft week-of run of show,Open,Alex Rivera,21,2027-02-22,FALSE,Agenda,EXAMPLE
+Task,K-05,Design early-bird reminder email,In progress,Riley Chen,110,2026-11-25,FALSE,Promotion,EXAMPLE
+Task,K-06,Share sponsor deliverable checklist,Open,Sam Okonkwo,50,2027-01-24,FALSE,Sponsors,EXAMPLE
+Task,K-07,Confirm dietary-requirement question on the form,Done,Riley Chen,160,2026-10-06,FALSE,Registrations,EXAMPLE
+Task,K-08,Publish code of conduct on the event page,Done,Alex Rivera,170,2026-09-26,FALSE,Venue,EXAMPLE
+Task,K-09,Request two more Gold conversations,Open,Sam Okonkwo,80,2026-12-25,FALSE,Sponsors,EXAMPLE
+Task,K-10,Choose session-recording release policy,Blocked,Alex Rivera,70,2027-01-04,FALSE,Agenda,EXAMPLE — waiting on a legal review.
+Risk,R-01,Agenda still has unfilled technical slots close to lock date,Medium,High,Jordan Blake,Open,Keep a waitlist; convert one accepted speaker; shorten the day if needed. EXAMPLE,,
+Risk,R-02,Sponsor revenue lands short of target,Medium,High,Sam Okonkwo,Mitigating,Pipeline two Gold conversations; have a reduced-budget plan. EXAMPLE,,
+Risk,R-03,Captioning or AV vendor unavailable in March,Low,High,Alex Rivera,Open,Get quotes from two vendors by mid-December. EXAMPLE,,
+Risk,R-04,Registration pace slower than the early-bird plan,Medium,Medium,Riley Chen,Open,Watch the weekly number; bring promotion start forward if needed. EXAMPLE,,
+Risk,R-05,A confirmed keynote withdraws,Low,High,Jordan Blake,Closed,Backup speaker identified in the accepted pool. EXAMPLE — treated as closed for now.,,

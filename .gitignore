@@ -1,0 +1,39 @@
+# Secrets and local credentials — never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+token.json
+.clasp.json
+client_secret*.json
+
+# Real or live data exports (example CSVs in template/csv and web-app/data are fine)
+real-data/
+exports/
+*_real.csv
+*_real.xlsx
+*_live.csv
+*_live.xlsx
+attendees*.csv
+registrations-real*
+speakers-real*
+*_production.csv
+
+# Local scratch
+.DS_Store
+Thumbs.db
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.log
+.idea/
+.vscode/
+*.swp
+
+# Recalculated copies from LibreOffice or similar
+*_recalc.xlsx
+/_recalc/

@@ -1,0 +1,10 @@
+Sponsor ID,Organization,Pipeline stage,Tier,Amount asked,Amount committed,Currency,Deliverables promised,Deliverables status,Owner,Notes
+SN-01,Cedar & Pike Advisors,Committed,Gold,15000,15000,USD,"Logo, booth, one lightning talk, attendee list opt-in (policy TBC)",In progress,Sam Okonkwo,EXAMPLE
+SN-02,Blue Harbor Security,Committed,Silver,8000,8000,USD,"Logo, booth, tote-bag mention",Not started,Sam Okonkwo,EXAMPLE
+SN-03,Larkspur Compliance,Committed,Silver,8000,8000,USD,"Logo, booth",Not started,Sam Okonkwo,EXAMPLE
+SN-04,Maple Street Labs,Committed,Community,2500,2500,USD,Logo on community slide,Complete,Sam Okonkwo,EXAMPLE
+SN-05,North Bridge Cloud,Proposal,Gold,15000,0,USD,"Logo, booth, one lightning talk",Not started,Sam Okonkwo,"EXAMPLE — proposal sent, not yet committed."
+SN-06,Atlas Frame Systems,Conversation,Title,25000,0,USD,"Title naming, keynote intro, booth, lanyard",Not started,Sam Okonkwo,EXAMPLE — early conversation.
+SN-07,Pine Court Analytics,Conversation,Community,2500,0,USD,Logo on community slide,Not started,Sam Okonkwo,EXAMPLE
+SN-08,Red Elm Training,Prospect,Silver,8000,0,USD,"Logo, booth, workshop underwrite",Not started,Sam Okonkwo,EXAMPLE
+SN-09,Harbor & Wren,Declined,Gold,15000,0,USD,—,—,Sam Okonkwo,"EXAMPLE — declined, timing."

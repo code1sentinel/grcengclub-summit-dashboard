@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Summit dashboard — example</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <div class="banner">EXAMPLE DATA — fictional people, organisations and numbers. The event date is a placeholder, not the confirmed date.</div>
+    <div class="privacy">
+      Publishing a Google Sheet to the web makes it public. Only publish non-sensitive aggregates.
+      Never publish real attendee names, emails, or other personal data.
+    </div>
+
+    <header class="hero">
+      <div>
+        <h1 id="event-name">Summit dashboard</h1>
+        <p id="event-sub">Loading…</p>
+      </div>
+      <div class="meta">
+        <span>Days to event</span>
+        <strong id="days-to-event">—</strong>
+      </div>
+    </header>
+
+    <h2>Headline numbers</h2>
+    <p style="color:var(--muted);margin-top:-8px">Change which 3–5 appear here by editing the Headline KPI IDs on the Config tab (or in data/Config.csv).</p>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h3>Speaker pipeline</h3>
+        <div id="speaker-pipeline"></div>
+      </section>
+      <section class="card">
+        <h3>Agenda slots</h3>
+        <div id="agenda-bars"></div>
+      </section>
+    </div>
+
+    <h2>Unfilled and tentative slots</h2>
+    <div class="card" id="agenda-table"></div>
+
+    <div class="grid-2">
+      <section>
+        <h2>Overdue milestones</h2>
+        <div class="card" id="overdue-milestones"></div>
+      </section>
+      <section>
+        <h2>Due in the next 30 days</h2>
+        <div class="card" id="upcoming-milestones"></div>
+      </section>
+    </div>
+
+    <h2>Registrations</h2>
+    <div class="card">
+      <div id="reg-chart"></div>
+      <p id="reg-caption" style="color:var(--muted);font-size:0.9rem"></p>
+    </div>
+
+    <div class="grid-2">
+      <section>
+        <h2>Sponsors</h2>
+        <div class="card" id="sponsor-bars"></div>
+      </section>
+      <section>
+        <h2>Budget</h2>
+        <div class="card" id="budget-bars"></div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section>
+        <h2>Open tasks</h2>
+        <div class="card" id="tasks-table"></div>
+      </section>
+      <section>
+        <h2>Open risks</h2>
+        <div class="card" id="risks-table"></div>
+      </section>
+    </div>
+
+    <h2>Post-event</h2>
+    <div class="card" id="post-event"></div>
+
+    <p class="status" id="source-note"></p>
+    <footer>
+      Starter kit for the GRC Engineering Club Summit 2027. Optional web view — the Google Sheet is the source of truth.
+    </footer>
+  </div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

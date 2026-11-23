@@ -1,0 +1,23 @@
+Speaker ID,Status,Full name,Email,Organization,Country,Time zone,Proposed session title,Track,Bio received,Headshot received,Slides received,Date submitted,Notes,Data label
+SP-01,Confirmed,Morgan Patel,morgan.patel@example.com,Cedar Brook Mutual,United States,America/New_York,Building a control library that engineers will actually use,Engineering,Yes,Yes,Yes,2026-08-12,EXAMPLE,EXAMPLE DATA
+SP-02,Confirmed,Jamie Fontaine,jamie.fontaine@example.com,Harbourlight Bank,Canada,America/Toronto,Evidence packs without the scavenger hunt,Assurance,Yes,Yes,No,2026-08-20,EXAMPLE — slides still outstanding.,EXAMPLE DATA
+SP-03,Confirmed,Casey Nguyen,casey.nguyen@example.com,Lumen Terrace,United States,America/Los_Angeles,Opening keynote: GRC that ships,Leadership,Yes,Yes,Yes,2026-07-02,EXAMPLE,EXAMPLE DATA
+SP-04,Confirmed,Drew Mensah,drew.mensah@example.com,Okra Systems,United Kingdom,Europe/London,"Policy as code, without boiling the ocean",Engineering,Yes,No,No,2026-08-28,EXAMPLE — headshot and slides outstanding.,EXAMPLE DATA
+SP-05,Confirmed,Quinn Alvarez,quinn.alvarez@example.com,Northshore Civic,United States,America/Chicago,Audit-ready pull requests,Assurance,Yes,Yes,Yes,2026-09-04,EXAMPLE,EXAMPLE DATA
+SP-06,Confirmed,Avery Koh,avery.koh@example.com,Independent,Singapore,Asia/Singapore,Running a community of practice across time zones,Leadership,Yes,Yes,No,2026-07-18,EXAMPLE,EXAMPLE DATA
+SP-07,Confirmed,Taylor Brooks,taylor.brooks@example.com,Pine Court Analytics,United States,America/Denver,Workshop: threat modelling a control framework,Workshop,Yes,Yes,Yes,2026-09-15,EXAMPLE,EXAMPLE DATA
+SP-08,Confirmed,Cameron Ellis,cameron.ellis@example.com,Blue Harbor Security,United States,America/New_York,What I learned automating vendor reviews,Engineering,Yes,Yes,Yes,2026-09-22,EXAMPLE,EXAMPLE DATA
+SP-09,Accepted,Riley Sen,riley.sen@example.com,Maple Street Labs,Australia,Australia/Sydney,Translating attestations into tickets,Assurance,Yes,Yes,No,2026-10-01,"EXAMPLE — accepted, awaiting confirmation.",EXAMPLE DATA
+SP-10,Accepted,Jordan Ike,jordan.ike@example.com,Public-sector (example),Germany,Europe/Berlin,A board pack that does not put the board to sleep,Leadership,No,No,No,2026-10-08,"EXAMPLE — bio, headshot and slides outstanding.",EXAMPLE DATA
+SP-11,Accepted,Samira Cole,samira.cole@example.com,Larkspur Compliance,United States,America/New_York,Workshop: writing an OSCAL catalog from a PDF,Workshop,Yes,No,No,2026-10-11,EXAMPLE,EXAMPLE DATA
+SP-12,Under review,Noah Briggs,noah.briggs@example.com,Red Elm Training,United States,America/Chicago,Teaching engineers to read a control like a ticket,Leadership,Yes,Yes,No,2026-10-18,EXAMPLE,EXAMPLE DATA
+SP-13,Under review,Priya Raman,priya.raman@example.com,Independent,India,Asia/Kolkata,Continuous control monitoring on a shoestring,Engineering,Yes,No,No,2026-10-20,EXAMPLE,EXAMPLE DATA
+SP-14,Under review,Elliot Voss,elliot.voss@example.com,Harbor & Wren,Netherlands,Europe/Amsterdam,"Sampling, but make it automatable",Assurance,No,No,No,2026-10-22,EXAMPLE,EXAMPLE DATA
+SP-15,Under review,Chris Adeyemi,chris.adeyemi@example.com,Independent,Nigeria,Africa/Lagos,Standing up a trust-center page from scratch,Engineering,Yes,Yes,No,2026-10-25,EXAMPLE,EXAMPLE DATA
+SP-16,Proposed,Harper Lind,harper.lind@example.com,Atlas Frame Systems,United States,America/New_York,From questionnaire hell to a reusable evidence graph,Assurance,Yes,No,No,2026-11-02,EXAMPLE,EXAMPLE DATA
+SP-17,Proposed,Mei Zhao,mei.zhao@example.com,Independent,Canada,America/Vancouver,Facilitating a tabletop that engineers attend,Workshop,Yes,Yes,No,2026-11-05,EXAMPLE,EXAMPLE DATA
+SP-18,Proposed,Luis Ortega,luis.ortega@example.com,North Bridge Cloud,Spain,Europe/Madrid,"Identity reviews that finish in a week, not a quarter",Engineering,No,No,No,2026-11-08,EXAMPLE,EXAMPLE DATA
+SP-19,Proposed,Dana Ruiz,dana.ruiz@example.com,Independent,Mexico,America/Mexico_City,Measuring control health without vanity metrics,Assurance,Yes,No,No,2026-11-10,EXAMPLE,EXAMPLE DATA
+SP-20,Proposed,Kit Okafor,kit.okafor@example.com,Civic example org,Ireland,Europe/Dublin,How we briefed counsel without slowing the release,Leadership,Yes,Yes,No,2026-11-12,EXAMPLE,EXAMPLE DATA
+SP-21,Declined,Robin Shaw,robin.shaw@example.com,Example Vendor Co,United States,America/New_York,A product pitch disguised as a talk,Engineering,Yes,Yes,No,2026-09-01,"EXAMPLE — declined, out of scope.",EXAMPLE DATA
+SP-22,Withdrawn,Pat Green,pat.green@example.com,Independent,United Kingdom,Europe/London,TBC — speaker withdrew,Leadership,No,No,No,2026-08-15,EXAMPLE — withdrawn after acceptance window.,EXAMPLE DATA

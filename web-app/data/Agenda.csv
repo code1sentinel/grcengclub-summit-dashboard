@@ -1,0 +1,24 @@
+Slot ID,Day label,Date,Start,End,Track,Room,Session type,Session title,Speaker name,Speaker ID,Status,Notes,Data label,Unfilled?
+A-00,Day 1 (example),2027-03-15,09:00,09:20,Plenary,Main hall,Housekeeping,Opening & welcome,Avery Koh,SP-06,Filled,EXAMPLE — not counted as a planned session slot.,EXAMPLE DATA,FALSE
+A-01,Day 1 (example),2027-03-15,09:20,10:10,Plenary,Main hall,Keynote,Opening keynote: GRC that ships,Casey Nguyen,SP-03,Filled,EXAMPLE,EXAMPLE DATA,FALSE
+A-02,Day 1 (example),2027-03-15,10:10,10:30,—,Foyer,Break,Morning break,,,Break,EXAMPLE — not counted as a session slot.,EXAMPLE DATA,FALSE
+A-03,Day 1 (example),2027-03-15,10:30,11:15,Assurance,Room A,Talk,Evidence packs without the scavenger hunt,Jamie Fontaine,SP-02,Filled,EXAMPLE,EXAMPLE DATA,FALSE
+A-04,Day 1 (example),2027-03-15,10:30,11:15,Engineering,Room B,Talk,Building a control library that engineers will actually use,Morgan Patel,SP-01,Filled,EXAMPLE,EXAMPLE DATA,FALSE
+A-05,Day 1 (example),2027-03-15,11:20,12:05,Leadership,Room A,Talk,A board pack that does not put the board to sleep,Jordan Ike,SP-10,Tentative,"EXAMPLE — speaker accepted, not yet confirmed.",EXAMPLE DATA,FALSE
+A-06,Day 1 (example),2027-03-15,11:20,12:05,Workshop,Studio,Workshop,Workshop: writing an OSCAL catalog from a PDF,Samira Cole,SP-11,Tentative,EXAMPLE,EXAMPLE DATA,FALSE
+A-07,Day 1 (example),2027-03-15,12:05,13:05,—,Foyer,Break,Lunch,,,Break,EXAMPLE — not counted as a session slot.,EXAMPLE DATA,FALSE
+A-08,Day 1 (example),2027-03-15,13:05,13:50,Assurance,Room A,Talk,Audit-ready pull requests,Quinn Alvarez,SP-05,Filled,EXAMPLE,EXAMPLE DATA,FALSE
+A-09,Day 1 (example),2027-03-15,13:05,13:50,Engineering,Room B,Talk,TBC — slot unfilled,,,Unfilled,EXAMPLE — unfilled slot.,EXAMPLE DATA,TRUE
+A-10,Day 1 (example),2027-03-15,13:55,14:40,Leadership,Room A,Talk,TBC — slot unfilled,,,Unfilled,EXAMPLE — unfilled slot.,EXAMPLE DATA,TRUE
+A-11,Day 1 (example),2027-03-15,13:55,14:40,Workshop,Studio,Workshop,Workshop: threat modelling a control framework,Taylor Brooks,SP-07,Filled,EXAMPLE,EXAMPLE DATA,FALSE
+A-12,Day 1 (example),2027-03-15,14:40,15:00,—,Foyer,Break,Afternoon break,,,Break,EXAMPLE,EXAMPLE DATA,FALSE
+A-13,Day 1 (example),2027-03-15,15:00,15:50,Plenary,Main hall,Panel,Panel: what I wish I had automated sooner,Cameron Ellis; Jamie Fontaine; Drew Mensah,SP-08; SP-02; SP-04,Filled,EXAMPLE,EXAMPLE DATA,FALSE
+A-14,Day 1 (example),2027-03-15,15:50,16:10,Plenary,Main hall,Housekeeping,Day 1 close,Avery Koh,SP-06,Filled,EXAMPLE — not counted as a session slot.,EXAMPLE DATA,FALSE
+A-15,Day 2 (example),2027-03-16,09:00,09:15,Plenary,Main hall,Housekeeping,Welcome back,Avery Koh,SP-06,Filled,EXAMPLE — not counted as a session slot.,EXAMPLE DATA,FALSE
+A-16,Day 2 (example),2027-03-16,09:15,10:00,Plenary,Main hall,Keynote,Running a community of practice across time zones,Avery Koh,SP-06,Filled,EXAMPLE,EXAMPLE DATA,FALSE
+A-17,Day 2 (example),2027-03-16,10:00,10:20,—,Foyer,Break,Morning break,,,Break,EXAMPLE,EXAMPLE DATA,FALSE
+A-18,Day 2 (example),2027-03-16,10:20,11:05,Assurance,Room A,Talk,Translating attestations into tickets,Riley Sen,SP-09,Filled,EXAMPLE,EXAMPLE DATA,FALSE
+A-19,Day 2 (example),2027-03-16,10:20,11:05,Engineering,Room B,Talk,TBC — slot unfilled,,,Unfilled,EXAMPLE — unfilled slot.,EXAMPLE DATA,TRUE
+A-20,Day 2 (example),2027-03-16,11:10,11:55,Leadership,Room A,Talk,"Policy as code, without boiling the ocean",Drew Mensah,SP-04,Filled,EXAMPLE,EXAMPLE DATA,FALSE
+A-21,Day 2 (example),2027-03-16,11:10,11:55,Workshop,Studio,Workshop,TBC — workshop hold,Mei Zhao,SP-17,Tentative,"EXAMPLE — proposed speaker, not yet accepted.",EXAMPLE DATA,FALSE
+A-22,Day 2 (example),2027-03-16,12:00,12:30,Plenary,Main hall,Keynote,Closing conversation,Casey Nguyen,SP-03,Filled,EXAMPLE,EXAMPLE DATA,FALSE

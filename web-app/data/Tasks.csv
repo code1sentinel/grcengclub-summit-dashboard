@@ -1,0 +1,11 @@
+Task ID,Task,Status,Owner,Days before event,Due date,Overdue,Area,Notes
+K-01,Send second-round speaker questions,Done,Jordan Blake,110,2026-11-25,FALSE,Speakers,EXAMPLE
+K-02,Finish scoring remaining proposals,In progress,Jordan Blake,120,2026-11-15,TRUE,Speakers,"EXAMPLE — overdue on purpose, to demonstrate the flag."
+K-03,Book captioning vendor,Open,Alex Rivera,60,2027-01-14,FALSE,Venue,EXAMPLE
+K-04,Draft week-of run of show,Open,Alex Rivera,21,2027-02-22,FALSE,Agenda,EXAMPLE
+K-05,Design early-bird reminder email,In progress,Riley Chen,110,2026-11-25,FALSE,Promotion,EXAMPLE
+K-06,Share sponsor deliverable checklist,Open,Sam Okonkwo,50,2027-01-24,FALSE,Sponsors,EXAMPLE
+K-07,Confirm dietary-requirement question on the form,Done,Riley Chen,160,2026-10-06,FALSE,Registrations,EXAMPLE
+K-08,Publish code of conduct on the event page,Done,Alex Rivera,170,2026-09-26,FALSE,Venue,EXAMPLE
+K-09,Request two more Gold conversations,Open,Sam Okonkwo,80,2026-12-25,FALSE,Sponsors,EXAMPLE
+K-10,Choose session-recording release policy,Blocked,Alex Rivera,70,2027-01-04,FALSE,Agenda,EXAMPLE — waiting on a legal review.

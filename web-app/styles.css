@@ -1,0 +1,148 @@
+/* Summit dashboard — no build step, system fonts only. */
+:root {
+  --ink: #1a1a1a;
+  --muted: #5c6b73;
+  --paper: #f7f3ec;
+  --card: #fffdf8;
+  --line: #e4ddd0;
+  --navy: #1b3a4b;
+  --teal: #2a6f7f;
+  --gold: #c4a35a;
+  --banner-bg: #f3e2a8;
+  --banner-ink: #6b4e00;
+  --danger: #8b2e2e;
+  --danger-bg: #f8d7da;
+  --ok: #215b3a;
+  --ok-bg: #dcefe4;
+  --warn: #7a5b00;
+  --warn-bg: #fcefc7;
+  --shadow: 0 1px 2px rgba(27, 58, 75, 0.06), 0 8px 24px rgba(27, 58, 75, 0.05);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Source Sans 3", "Segoe UI", "Helvetica Neue", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+.banner {
+  background: var(--banner-bg);
+  color: var(--banner-ink);
+  border: 1px solid #e4c76a;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.privacy {
+  background: #fff;
+  border: 1px dashed var(--danger);
+  color: var(--danger);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  margin-bottom: 24px;
+}
+
+header.hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-end;
+  margin-bottom: 28px;
+}
+header.hero h1 {
+  font-family: Georgia, "Source Serif 4", serif;
+  font-weight: 600;
+  font-size: 2rem;
+  margin: 0 0 6px;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+}
+header.hero p { margin: 0; color: var(--muted); }
+.meta { text-align: right; color: var(--muted); font-size: 0.95rem; }
+.meta strong { display: block; color: var(--navy); font-size: 1.6rem; font-weight: 650; }
+
+h2 {
+  font-family: Georgia, "Source Serif 4", serif;
+  font-size: 1.25rem;
+  color: var(--navy);
+  margin: 32px 0 12px;
+  font-weight: 600;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 16px 14px;
+  min-height: 112px;
+}
+.kpi .label { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.kpi .value { font-size: 1.85rem; font-weight: 650; color: var(--navy); margin: 8px 0 4px; letter-spacing: -0.03em; }
+.kpi .hint { font-size: 0.8rem; color: var(--muted); }
+.kpi.warn { border-color: #e8c56b; }
+.kpi.danger { border-color: #e2a0a4; }
+.kpi.empty { opacity: 0.55; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 800px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .meta { text-align: left; }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 18px 18px;
+}
+.card h3 { margin: 0 0 12px; font-size: 1rem; color: var(--navy); }
+
+.bar-row { display: grid; grid-template-columns: 140px 1fr 48px; gap: 8px; align-items: center; margin: 6px 0; font-size: 0.92rem; }
+.bar-track { background: #efeae1; border-radius: 999px; height: 10px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--teal); border-radius: 999px; }
+.bar-fill.gold { background: var(--gold); }
+.bar-fill.navy { background: var(--navy); }
+.bar-fill.danger { background: #b44545; }
+.bar-fill.warn { background: #d0a12a; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.tag.overdue, .tag.unfilled { background: var(--danger-bg); color: var(--danger); }
+.tag.complete, .tag.filled, .tag.committed { background: var(--ok-bg); color: var(--ok); }
+.tag.tentative, .tag.progress { background: var(--warn-bg); color: var(--warn); }
+
+.chart { width: 100%; height: 140px; }
+.chart text { font-size: 10px; fill: var(--muted); }
+
+.status { font-size: 0.85rem; color: var(--muted); margin-top: 24px; }
+.status code { font-size: 0.8rem; background: #efeae1; padding: 1px 5px; border-radius: 4px; }
+footer { margin-top: 36px; color: var(--muted); font-size: 0.85rem; }
