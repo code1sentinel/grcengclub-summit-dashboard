@@ -17,6 +17,9 @@ All people, organisations and figures in the template are **fictional** and labe
 | `apps-script/` | Feed stubs and the weekly Slack summary, plus a manifest. |
 | `looker-studio/SETUP.md` | How to point Looker Studio at the Sheet. |
 | `web-app/` | Optional static dashboard. No build step. |
+| `app/` | Optional Node app on Neon Postgres with live updates (Neon Realtime). See below. |
+| `neon.ts`, `.env.example` | Neon config and the env var names the Node app needs. |
+| `docs/adr/` | Decision records, including why the Node app calls Neon. |
 | `GUIDE_REBUILD_WITH_CLAUDE_CODE.md` | Rebuild and extend the kit yourself, with copy-paste prompts. |
 | `AGENTS.md` | Project rules for Cursor and Claude Code. |
 | `docs/USING_WITH_CLAUDE_CODE.md` | Clone, branch, pull requests, and what never goes in the repo. |
@@ -58,6 +61,47 @@ To rebuild the example workbook after you change sample data:
 ```bash
 python3 scripts/build_template.py
 ```
+
+## Optional: the Node app on Neon
+
+This is an extra path. The Google Sheet stays the source of truth, and nothing above changes. The Node app shows the same numbers from a Neon Postgres database, in the GRC Engineering Club brand. A new registration appears on the page live, with no reload.
+
+![Node app on Neon](docs/screenshot-neon.png)
+
+You need Node 22.18 or newer, and the Neon env vars in `.env.local`. There are two ways to get them:
+
+- **Ask Andre** for the values, and paste them into `.env.local` using `.env.example` as the template. Don't paste them into Slack in public channels, PRs or commits.
+- **Use your own Neon sign-in.** Andre adds you to the Neon org, then you run `npx neon@latest login` and `npx neon@latest env pull` in this folder. That writes `.env.local` for you.
+
+Then:
+
+```bash
+npm install
+npm run db:setup      # creates the tables and loads the EXAMPLE rows (safe to rerun)
+npm run build
+npm start             # http://localhost:3000
+```
+
+What you should see: the dashboard with "Example data" and a **Live** pill in the top right. Click **Add example registration**. The Registrations number goes up by one, and the chart and a toast update without a reload.
+
+Checks:
+
+```bash
+npm run test:kpis       # every KPI endpoint, compared with the workbook's Summary tab
+npm run test:realtime   # subscribes, inserts a registration through the app, waits for the live event, cleans up
+npm run test:e2e        # opens the page in Chrome, clicks the button, checks the live update, saves docs/screenshot-neon.png
+```
+
+The `days_to_event` and "last 7 days" checks use today's date, so they drift from the frozen Summary.csv over time. That's expected.
+
+Common fixes:
+
+- `Missing environment variable` means `.env.local` is missing or incomplete. Compare it with `.env.example`.
+- The pill stays on Connecting: open the page at `http://localhost:3000`, not `127.0.0.1` with a different port. Realtime only accepts the allowed origins (`http://localhost:3000` and `http://127.0.0.1:3000`).
+- The first load is slow: the free Neon compute sleeps when idle and takes a moment to wake.
+- Seed refuses a row: it only loads rows labelled `EXAMPLE DATA` with `@example.com` emails. That's on purpose.
+
+How it's built: Express serves JSON KPI endpoints (`app/server/queries.mjs`) and the Vite-built page (`app/client/`). Realtime uses a sealed query from `POST /api/live/registrations`, and the secret stays on the server. The design follows `docs/DESIGN.md`. The app has no login and only listens on localhost. Read `docs/adr/0001-neon-postgres-and-realtime.md` before hosting it anywhere.
 
 ## Privacy
 

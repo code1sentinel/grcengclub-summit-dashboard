@@ -25,6 +25,13 @@ The starter kit runs on fictional example data today. These answers let someone 
 - [ ] Whether Grace is happy to keep the live Sheet in her Drive and treat this git repo as the template and the code, not as a dump of live rows.
 - [ ] Who else on the team should be able to edit the Sheet, and who should only view the dashboard.
 
+## Node app on Neon (optional)
+
+- [ ] **Does Grace want the Node app at all,** or are the Sheet and Looker Studio enough? It's an extra path.
+- [ ] **Neon access:** either Andre invites her to the Neon org so she can run `npx neon@latest login` and `npx neon@latest env pull`, or Andre gives her the `.env.local` values privately. Never share them in a PR or a public channel.
+- [ ] **Real data in Neon:** if real registrations ever go into the database, we first need a login on the app and a decision on who can see names and emails. Until then it holds EXAMPLE rows only.
+- [ ] **Sheet to Neon sync:** should the database follow the live Sheet (for example, an Apps Script push or a scheduled import)? That needs its own decision record.
+
 ## Privacy, before any export is pasted in
 
 - [ ] Agree that **real attendee names and emails will not be committed to git** and will not be published to the web.

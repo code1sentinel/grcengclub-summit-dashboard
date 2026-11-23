@@ -28,6 +28,10 @@ Google Sheet  ←── source of truth (imported from template/summit-dashboard
         ├── Looker Studio (no-code dashboard, see looker-studio/SETUP.md)
         ├── Optional web app (web-app/, reads published CSVs or bundled examples)
         └── Weekly Slack summary (Apps Script, webhook from Script Properties)
+
+Optional Node app (app/), an extra path, not a replacement:
+template/csv (EXAMPLE rows) ──seed──▶ Neon Postgres ──▶ Express KPI API ──▶ dashboard page
+                                          └── Neon Realtime (sealed query) ──▶ live registration updates
 ```
 
 Rebuild the `.xlsx` and the example CSVs from one place:
@@ -69,6 +73,18 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 - Serve it locally with `python3 -m http.server 8000` from `web-app/` (opening the file as `file://` will fail CSV fetches).
 - `config.js` URLs stay empty unless a published sheet is intentionally used, and only for non-sensitive tabs.
 
+## Node app on Neon (`app/`)
+
+- Run it: `npm install`, then `npm run db:setup`, `npm run build` and `npm start`, and open http://localhost:3000. Check it with `npm run test:kpis`, `npm run test:realtime` and `npm run test:e2e`.
+- Env: `.env.local` (gitignored) holds `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_REALTIME_URL` and `NEON_REALTIME_SECRET`. Names only are in `.env.example`. Grace needs her own Neon sign-in (`npx neon@latest login`, then `npx neon@latest env pull`) or the values from Andre. **Never** print, commit or paste these values.
+- `neon.ts` declares the services (Postgres plus `preview.realtime`). `.neon` (gitignored) links the folder to project `muddy-water-85297353`, branch `production`.
+- Schema changes go in a new file in `app/db/migrations/` (for example `002_add_x.sql`). Never edit an applied migration. Migrations and the seed use the direct URL; the app uses the pooled URL.
+- KPI definitions in `app/server/queries.mjs` must match the Summary formulas in `scripts/build_template.py`. `npm run test:kpis` checks this.
+- The Realtime secret is server-only. The browser gets only a sealed query from `POST /api/live/registrations`. Keep names and emails out of live queries.
+- No login yet, and it only listens on 127.0.0.1. Don't host it or load real attendee data until auth and viewers are decided (see `docs/adr/0001-neon-postgres-and-realtime.md`).
+- No new outbound calls without an ADR in `docs/adr/`. No AI keys anywhere.
+- Design: follow `docs/DESIGN.md` (GRC Engineering Club brand, self-hosted Inter, Lucide icons, no emoji, 12px cards with no shadow, 8px buttons).
+
 ## Git workflow (shared repo)
 
 - Default branch: `main`.
@@ -80,7 +96,7 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 ## Style
 
 - Write for a learner: short sentences, copy-paste prompts, “what you should see”, and a common fix.
-- Do not add GRC Engineering Club logos or invented brand colours. The event name is enough.
+- The summit is a GRC Engineering Club event. The Node app uses the Club brand tokens in `docs/DESIGN.md`. Don't invent other colours. The Club logo and brand-mark files are trademarks and aren't in this repo; ask Andre before adding them.
 - Fictional people only, and obviously so (`@example.com`).
 - British or American spelling is fine; be consistent within a file. The existing kit uses a mix that leans British in the docs (“organisation”, “programme”) and US date order in ISO (`YYYY-MM-DD`).
 
@@ -91,3 +107,4 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 - `docs/USING_WITH_CLAUDE_CODE.md` — install Claude Code, clone, branch, PR, conflicts.
 - `docs/WHAT_I_NEED_FROM_GRACE.md` — checklist before connecting real data.
 - `looker-studio/SETUP.md` — no-code dashboard on the Sheet.
+- `docs/DESIGN.md` and `docs/adr/` — the Node app's design direction and decision records.
