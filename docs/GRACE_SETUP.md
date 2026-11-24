@@ -8,7 +8,7 @@ The summit is in **March 2027**. The exact day is not confirmed yet. The example
 
 All people and figures you will see at first are fictional and labelled **EXAMPLE DATA**. Emails use `example.com`.
 
-> Wherever you see `<REPO_URL>`, use the clone address from Andre’s GitHub invitation, or from the green **Code** button on the repository page. Start on the `neon-app` branch unless Andre has told you the dashboard is already on `main`.
+> The repository is [code1sentinel/grcengclub-summit-dashboard](https://github.com/code1sentinel/grcengclub-summit-dashboard) (private). Start on the `neon-app` branch unless Andre has told you the dashboard is already on `main`.
 
 ---
 
@@ -28,17 +28,17 @@ You do not need to be a software engineer to follow this. When a command is show
 
 ## 2. Accept the invite and clone the repository
 
-Andre will create a private GitHub repository and invite you to it. GitHub will email you, and the invite also appears at [github.com/notifications](https://github.com/notifications). Accept it, then open the repository page while you are signed in. If you see a 404, the invite has not been accepted yet or is still on its way.
+Andre has created the private repository [https://github.com/code1sentinel/grcengclub-summit-dashboard](https://github.com/code1sentinel/grcengclub-summit-dashboard) and will invite you to it (the invite goes to gracemichaels.adjeli@gmail.com). GitHub will email you, and the invite also appears at [github.com/notifications](https://github.com/notifications). Accept it, then open the repository page while you are signed in. If you see a 404, the invite has not been accepted yet or is still on its way.
 
-On the repository page, click the green **Code** button and copy the HTTPS URL. In a terminal:
+In a terminal:
 
 ```bash
-git clone <REPO_URL>
-cd <the folder that was just created>
+git clone https://github.com/code1sentinel/grcengclub-summit-dashboard.git
+cd grcengclub-summit-dashboard
 git checkout neon-app
 ```
 
-Use the real URL in place of `<REPO_URL>`. The folder name will match the repository name. The first time you clone a private repo, GitHub will ask you to sign in. A personal access token or GitHub’s credential helper is fine. Do not paste a token into any file in this project.
+The first time you clone a private repo, GitHub will ask you to sign in. A personal access token or GitHub’s credential helper is fine. Do not paste a token into any file in this project.
 
 SSH also works if you already use it.
 
