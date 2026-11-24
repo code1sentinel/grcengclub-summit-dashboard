@@ -24,6 +24,7 @@ All people, organisations and figures in the template are **fictional** and labe
 | `AGENTS.md` | Project rules for Cursor and Claude Code. |
 | `docs/USING_WITH_CLAUDE_CODE.md` | Clone, branch, pull requests, and what never goes in the repo. |
 | `docs/WHAT_I_NEED_FROM_GRACE.md` | Checklist before connecting real data. |
+| `docs/GRACE_SETUP.md` | Step-by-step setup for Grace: clone, env, run the Node app, tests, and how we collaborate. |
 | `scripts/build_template.py` | Rebuilds the `.xlsx` and the example CSVs from `scripts/sample_data.py`. |
 
 ## How the pieces fit together
@@ -63,6 +64,8 @@ python3 scripts/build_template.py
 ```
 
 ## Optional: the Node app on Neon
+
+If you are Grace, start with [`docs/GRACE_SETUP.md`](docs/GRACE_SETUP.md) — a step-by-step from accepting the GitHub invite to running the dashboard, running the tests, and opening a pull request.
 
 This is an extra path. The Google Sheet stays the source of truth, and nothing above changes. The Node app shows the same numbers from a Neon Postgres database, in the GRC Engineering Club brand. A new registration appears on the page live, with no reload.
 
