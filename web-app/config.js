@@ -1,23 +1,31 @@
 /**
- * Optional published-to-web CSV URLs for the live Google Sheet.
+ * Configuration for the Summit 2027 web dashboard.
  *
- * Leave every URL as an empty string to use the bundled example CSVs in data/.
+ * Leave every value as an empty string to run both Public view and Admin view
+ * against the bundled EXAMPLE DATA in web-app/data/.
  *
- * PRIVACY WARNING
- * Google "Publish to web" makes that data visible to anyone with the link
- * (and often findable more widely). Only publish non-sensitive aggregates.
- * Never publish a sheet that contains real attendee names, emails, or other
- * personal data. The Registrations tab in this starter kit is fictional and
- * still should not be published once you replace it with real rows.
+ * 1. ADMIN VIEW (recommended for real data): googleAuth
+ *    Uses Google Identity Services (GIS) OAuth in the browser to read your
+ *    private Google Sheet via Sheets API v4 (values:batchGet).
+ *    - Access is enforced by the Google Sheet's Share permissions (keep the
+ *      Sheet Restricted; only shared organiser accounts can sign in and read).
+ *    - Registrations are requested as Registrations!A3:H5000 only, so columns
+ *      I (Attendee name) and J (Email) are never downloaded to the browser.
+ *    - An OAuth Web Client ID is public by design (origin-restricted in Google
+ *      Cloud Console). Never place a Client Secret or API key in this file.
+ *    - Step-by-step setup: docs/GOOGLE_AUTH_SETUP.md
  *
- * To publish a single tab as CSV (after you have reviewed the contents):
- *   File → Share → Publish to web → pick the tab → CSV.
- * The URL looks like:
- *   https://docs.google.com/spreadsheets/d/e/YOUR_PUBLICATION_ID/pub?gid=YOUR_GID&single=true&output=csv
- *
- * Do not commit a URL that points at real personal data.
+ * 2. PUBLIC VIEW (optional): csvUrls
+ *    PRIVACY WARNING: Google "Publish to web" makes a tab public to anyone on
+ *    the internet. Only publish non-sensitive aggregate or public tabs (such as
+ *    a curated public agenda or confirmed sponsors). Never publish a tab that
+ *    contains real attendee names, emails, or other personal data.
  */
 window.SUMMIT_DASHBOARD_CONFIG = {
+  googleAuth: {
+    clientId: "",
+    spreadsheetId: ""
+  },
   csvUrls: {
     config: "",
     timeline: "",

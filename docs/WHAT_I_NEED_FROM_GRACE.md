@@ -37,4 +37,4 @@ The starter kit runs on fictional example data today. These answers let someone 
 2. Clear or overwrite example rows tab by tab, keeping the header rows and the formulas.
 3. Wire the agreed feed (form trigger, webhook, or Zapier) and run it once against a test submission.
 4. Keep `DRY_RUN=true` on the Slack summary until a test post in a private channel looks right.
-5. Only then connect Looker Studio or, if the data is aggregate-only, a published CSV for the web app.
+5. Only then connect Looker Studio, connect the web app’s private Admin view (`#admin`) via Google Sign-In (`docs/GOOGLE_AUTH_SETUP.md`, without publishing the Sheet to the web), or — if the data is aggregate-only — publish a sanitised CSV for Public view.
