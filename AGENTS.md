@@ -66,8 +66,10 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 ## Web app
 
 - Static: `index.html`, `styles.css`, `app.js`, `config.js`. No build step, no npm package.
+- Dual hash-routed views: **Public view** (`#public`, default — aggregates, published `Filled` programme, confirmed speakers, confirmed sponsors, aggregate weekly trend) and **Admin view** (`#admin` — full organiser operations).
 - Serve it locally with `python3 -m http.server 8000` from `web-app/` (opening the file as `file://` will fail CSV fetches).
-- `config.js` URLs stay empty unless a published sheet is intentionally used, and only for non-sensitive tabs.
+- `config.js` `googleAuth` (`clientId`, `spreadsheetId`) connects `#admin` privately via Google Identity Services OAuth + Sheets API v4 `values:batchGet`, requesting `Registrations!A3:H5000` only so columns `I` (`Attendee name`) and `J` (`Email`) are never downloaded. See `docs/GOOGLE_AUTH_SETUP.md`.
+- Leave `config.js` `googleAuth` and `csvUrls` empty in git to keep the default `EXAMPLE DATA` fallback; only use `csvUrls` for intentionally published non-sensitive aggregate/sanitised tabs.
 
 ## Git workflow (shared repo)
 
@@ -80,7 +82,7 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 ## Style
 
 - Write for a learner: short sentences, copy-paste prompts, “what you should see”, and a common fix.
-- Do not add GRC Engineering Club logos or invented brand colours. The event name is enough.
+- Use the official `GRCEngClub/design-system` palette and tokens in `web-app/`; do not add GRC Engineering Club logos or invented brand colours. The event name is enough.
 - Fictional people only, and obviously so (`@example.com`).
 - British or American spelling is fine; be consistent within a file. The existing kit uses a mix that leans British in the docs (“organisation”, “programme”) and US date order in ISO (`YYYY-MM-DD`).
 
@@ -88,6 +90,7 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 
 - `README.md` — overview, architecture diagram, 30-minute setup, open questions.
 - `GUIDE_REBUILD_WITH_CLAUDE_CODE.md` — rebuild and customise the kit step by step, plus a prompt library.
+- `docs/GOOGLE_AUTH_SETUP.md` — connect Admin view (`#admin`) to a private Google Sheet via Google Sign-In.
 - `docs/USING_WITH_CLAUDE_CODE.md` — install Claude Code, clone, branch, PR, conflicts.
 - `docs/WHAT_I_NEED_FROM_GRACE.md` — checklist before connecting real data.
 - `looker-studio/SETUP.md` — no-code dashboard on the Sheet.

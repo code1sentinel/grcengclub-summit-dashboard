@@ -16,9 +16,10 @@ All people, organisations and figures in the template are **fictional** and labe
 | `template/csv/` | One CSV per tab (Budget, Tasks and Risks are also split out from the single “Budget and tasks” tab). |
 | `apps-script/` | Feed stubs and the weekly Slack summary, plus a manifest. |
 | `looker-studio/SETUP.md` | How to point Looker Studio at the Sheet. |
-| `web-app/` | Optional static dashboard. No build step. |
+| `web-app/` | Optional static dashboard with Public view (`#public`) and Google Sign-In Admin view (`#admin`). No build step. |
 | `GUIDE_REBUILD_WITH_CLAUDE_CODE.md` | Rebuild and extend the kit yourself, with copy-paste prompts. |
 | `AGENTS.md` | Project rules for Cursor and Claude Code. |
+| `docs/GOOGLE_AUTH_SETUP.md` | Connect Admin view (`#admin`) to a private Google Sheet via Google Sign-In (`Registrations!A3:H5000` only). |
 | `docs/USING_WITH_CLAUDE_CODE.md` | Clone, branch, pull requests, and what never goes in the repo. |
 | `docs/WHAT_I_NEED_FROM_GRACE.md` | Checklist before connecting real data. |
 | `scripts/build_template.py` | Rebuilds the `.xlsx` and the example CSVs from `scripts/sample_data.py`. |
@@ -47,7 +48,7 @@ Do this against the example data first. Leave real registrations and speaker ema
 
 3. **Optional: paste in Apps Script (about 8 minutes).** Extensions → Apps Script. Copy `apps-script/Code.gs`, `WeeklySlackSummary.gs` and, if you use the Apps Script CLI later, `appsscript.json`. In Project Settings → Script Properties, add `DRY_RUN` = `true`. Do **not** paste a Slack webhook into the code. Run `dryRunWeeklySummary` and read the log. You should see the headline numbers in a draft message, and nothing should be posted.
 
-4. **Optional: preview the web page (about 5 minutes).** In a terminal: `cd web-app && python3 -m http.server 8000`, then open `http://localhost:8000`. You should see the same headline numbers and a clear EXAMPLE DATA banner. Leave `config.js` URLs empty.
+4. **Optional: preview the web page (about 5 minutes).** In a terminal: `cd web-app && python3 -m http.server 8000`, then open `http://localhost:8000`. Use the topbar switcher to preview both **Public view** (`#public`) and **Admin view** (`#admin`) against the bundled EXAMPLE DATA. Leave `config.js` empty for now; when you are ready to connect `#admin` to your private Google Sheet, follow `docs/GOOGLE_AUTH_SETUP.md`.
 
 5. **Optional: skim Looker Studio (about 4 minutes).** Follow `looker-studio/SETUP.md` far enough to know you can attach the Sheet later. You do not have to finish a report today.
 
@@ -64,7 +65,7 @@ python3 scripts/build_template.py
 - Example data is fictional. Treat it as a layout, not as a real attendee list.
 - Real attendee names, emails and other personal data must not be committed to this repo, and must not be published to the web.
 - Slack webhooks, API keys and shared secrets live in Apps Script Script Properties (or a local `.env` that `.gitignore` already excludes), never in a file in git.
-- “Publish to web” is public. The optional web app will only be safe if it reads aggregate or non-personal tabs.
+- “Publish to web” is public. Public view (`#public`) is only safe if `csvUrls` point to aggregate or sanitised helper tabs. For private organiser operations, use Admin view (`#admin`) with Google Sign-In (`docs/GOOGLE_AUTH_SETUP.md`), which keeps the Sheet Restricted and fetches `Registrations!A3:H5000` only so attendee names and emails are never downloaded.
 
 ## Open questions
 
@@ -76,7 +77,7 @@ These answers change how you finish the kit. A checklist is in `docs/WHAT_I_NEED
    - Sponsors might stay manual on the Sponsors tab, which is fine.
 
 2. **Who views the dashboard** — the organising team, sponsors, or the public?
-   - Team only: keep the Sheet private and use Looker Studio with restricted sharing, or the Slack summary. Skip “Publish to web”.
+   - Team only: keep the Sheet private and use Admin view (`#admin`) via Google Sign-In (`docs/GOOGLE_AUTH_SETUP.md`, reading `Registrations!A3:H5000` only), Looker Studio with restricted sharing, or the Slack summary. Skip “Publish to web”.
    - Sponsors: share a filtered Looker Studio report (pipeline totals, not unannounced conversations) or a copy of the Sponsors + Agenda tabs. Still no attendee PII.
    - Public: only aggregates (counts, a published agenda). Never a live Registrations tab.
 

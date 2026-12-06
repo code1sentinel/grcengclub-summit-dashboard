@@ -15,6 +15,48 @@
     postEvent: "data/Post-event.csv"
   };
 
+  /**
+   * Google Sheets API v4 values:batchGet ranges for Admin view.
+   * Registrations is strictly limited to A3:H5000 so columns I (Attendee name)
+   * and J (Email) are never requested or downloaded to the browser.
+   */
+  var SHEETS_BATCH_RANGES = [
+    { key: "config", range: "Config!A3:C30" },
+    { key: "timeline", range: "Timeline!A3:J200" },
+    { key: "speakers", range: "Speakers!A3:O200" },
+    { key: "agenda", range: "Agenda!A3:O200" },
+    { key: "registrations", range: "Registrations!A3:H5000" },
+    { key: "sponsors", range: "Sponsors!A3:K200" },
+    { key: "budget", range: "'Budget and tasks'!A4:H50" },
+    { key: "tasks", range: "'Budget and tasks'!J4:R60" },
+    { key: "risks", range: "'Budget and tasks'!S4:Y40" },
+    { key: "postEvent", range: "'Post-event'!A3:J200" }
+  ];
+
+  var SHEETS_READONLY_SCOPE = "https://www.googleapis.com/auth/spreadsheets.readonly";
+
+  var PUBLIC_KEYS = ["config", "speakers", "agenda", "registrations", "sponsors"];
+
+  var state = {
+    activeView: "public",
+    selectedDay: "all",
+    publicData: null,
+    liveTabs: {},
+    publicSources: [],
+    adminData: null,
+    adminSource: "example",
+    adminLoadedAt: null,
+    accessToken: null,
+    tokenExpiresAt: 0,
+    tokenClient: null,
+    tokenClientId: "",
+    signingIn: false
+  };
+
+  /* -----------------------------------------------------------------------
+     Parsing & formatting helpers
+     ----------------------------------------------------------------------- */
+
   function parseCsv(text) {
     var rows = [];
     var row = [];
@@ -53,32 +95,65 @@
       row.push(cell);
       rows.push(row);
     }
-    if (!rows.length) return [];
-    var headers = rows[0].map(function (h) { return h.trim(); });
+    return matrixToObjects(rows);
+  }
+
+  function matrixToObjects(rows) {
+    if (!rows || !rows.length) return [];
+    var headers = rows[0].map(function (h) { return String(h || "").trim(); });
     return rows.slice(1).filter(function (r) {
-      return r.some(function (c) { return String(c).trim() !== ""; });
+      return r.some(function (c) { return String(c == null ? "" : c).trim() !== ""; });
     }).map(function (r) {
       var obj = {};
-      headers.forEach(function (h, idx) { obj[h] = r[idx] != null ? r[idx] : ""; });
+      headers.forEach(function (h, idx) {
+        if (h) obj[h] = r[idx] != null ? String(r[idx]).trim() : "";
+      });
       return obj;
     });
   }
 
+  /**
+   * Clean rows returned from Google Sheets values:batchGet.
+   * Skips template note/totals rows (e.g. row 5 on "Budget and tasks") and
+   * blank pre-filled formula rows.
+   */
+  function cleanSheetRows(key, objects) {
+    return objects.filter(function (obj) {
+      if (key === "config") return Boolean(obj.Setting);
+      if (key === "timeline") return Boolean(obj["Milestone ID"] || obj.Milestone);
+      if (key === "speakers") return Boolean(obj["Speaker ID"] || obj["Full name"]);
+      if (key === "agenda") return Boolean(obj["Slot ID"] || obj["Session title"]);
+      if (key === "registrations") return Boolean(obj["Registration ID"] || obj["Registered date"]);
+      if (key === "sponsors") return Boolean(obj["Sponsor ID"] || obj.Organization);
+      if (key === "budget") return Boolean(obj["Line ID"]) && String(obj.Category).toUpperCase() !== "TOTAL";
+      if (key === "tasks") return Boolean(obj["Task ID"] && obj.Task);
+      if (key === "risks") return Boolean(obj["Risk ID"] && obj.Risk);
+      if (key === "postEvent") return Boolean(obj.ID || obj.Session);
+      return true;
+    });
+  }
+
   function truthy(v) {
-    var s = String(v).trim().toLowerCase();
+    var s = String(v == null ? "" : v).trim().toLowerCase();
     return s === "true" || s === "yes" || s === "1";
   }
 
   function toNumber(v) {
     if (v == null || v === "") return 0;
-    var n = Number(String(v).replace(/[$,]/g, ""));
+    var n = Number(String(v).replace(/[$,%\s,]/g, ""));
     return isNaN(n) ? 0 : n;
   }
 
   function parseDate(v) {
     if (!v) return null;
-    var d = new Date(v + (String(v).length <= 10 ? "T00:00:00" : ""));
-    return isNaN(d.getTime()) ? null : d;
+    var s = String(v).trim();
+    if (!s) return null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+      var parts = s.split("-");
+      return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    }
+    var d = new Date(s);
+    return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
   }
 
   function daysBetween(a, b) {
@@ -93,20 +168,47 @@
   }
 
   function escapeHtml(s) {
-    return String(s)
+    return String(s == null ? "" : s)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function settingMap(configRows) {
     var map = {};
-    configRows.forEach(function (r) {
-      map[r.Setting] = r.Value;
+    (configRows || []).forEach(function (r) {
+      if (r.Setting) map[r.Setting] = r.Value;
     });
     return map;
   }
+
+  function formatValue(value, unit) {
+    if (value === "" || value == null) return "—";
+    if (unit === "ratio") return (Number(value) * 100).toFixed(1) + "%";
+    if (unit === "currency") {
+      var num = Number(value);
+      return (num < 0 ? "-$" : "$") + Math.abs(num).toLocaleString("en-US", { maximumFractionDigits: 0 });
+    }
+    if (unit === "score") return Number(value).toFixed(1);
+    if (typeof value === "number") return value.toLocaleString("en-US");
+    return String(value);
+  }
+
+  function shortDayLabel(raw) {
+    var s = String(raw || "").trim();
+    return s.replace(/\s*\(example\)\s*$/i, "") || s;
+  }
+
+  function formatTime(date) {
+    if (!date) return "";
+    return date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  /* -----------------------------------------------------------------------
+     KPI calculations
+     ----------------------------------------------------------------------- */
 
   function computeKpis(data, settings) {
     var eventDate = parseDate(settings["Event date (placeholder)"]);
@@ -117,10 +219,19 @@
     var plannedSlots = toNumber(settings["Planned agenda slots"]);
 
     function count(rows, pred) {
-      return rows.filter(pred).length;
+      return (rows || []).filter(pred).length;
     }
 
-    var speakers = data.speakers;
+    var speakers = data.speakers || [];
+    var agenda = data.agenda || [];
+    var registrations = data.registrations || [];
+    var sponsors = data.sponsors || [];
+    var budget = data.budget || [];
+    var timeline = data.timeline || [];
+    var tasks = data.tasks || [];
+    var risks = data.risks || [];
+    var postEvent = data.postEvent || [];
+
     var confirmed = count(speakers, function (s) { return s.Status === "Confirmed"; });
     var accepted = count(speakers, function (s) { return s.Status === "Accepted"; });
     var outstanding = function (field) {
@@ -129,33 +240,34 @@
       });
     };
 
-    var filled = count(data.agenda, function (a) {
+    var filled = count(agenda, function (a) {
       return a.Status === "Filled" && a["Session type"] !== "Housekeeping" && a["Session type"] !== "Break";
     });
-    var registered = count(data.registrations, function (r) { return r.Status === "Registered"; });
-    var weekAgo = new Date(now.getTime() - 7 * 86400000);
-    var last7 = count(data.registrations, function (r) {
+    var registered = count(registrations, function (r) { return r.Status === "Registered"; });
+    var weekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+    var last7 = count(registrations, function (r) {
       var d = parseDate(r["Registered date"]);
       return r.Status === "Registered" && d && d >= weekAgo;
     });
-    var committedAmt = data.sponsors.filter(function (s) {
+    var committedAmt = sponsors.filter(function (s) {
       return s["Pipeline stage"] === "Committed";
     }).reduce(function (sum, s) { return sum + toNumber(s["Amount committed"]); }, 0);
-    var budgeted = data.budget.reduce(function (s, r) { return s + toNumber(r.Budgeted); }, 0);
-    var spent = data.budget.reduce(function (s, r) { return s + toNumber(r.Spent); }, 0);
-    var overall = data.postEvent.filter(function (r) { return r.ID === "PE-00"; })[0];
-    var sessions = data.postEvent.filter(function (r) { return r.ID !== "PE-00"; });
+
+    var budgeted = budget.reduce(function (s, r) { return s + toNumber(r.Budgeted); }, 0);
+    var spent = budget.reduce(function (s, r) { return s + toNumber(r.Spent); }, 0);
+    var overall = postEvent.filter(function (r) { return r.ID === "PE-00"; })[0];
+    var sessions = postEvent.filter(function (r) { return r.ID !== "PE-00"; });
     var recViews = sessions.reduce(function (s, r) { return s + toNumber(r["Recording views"]); }, 0);
 
     var catalog = {
       days_to_event: eventDate ? daysBetween(now, eventDate) : "",
-      milestones_total: data.timeline.length,
-      milestones_complete: count(data.timeline, function (t) { return t.Status === "Complete"; }),
-      milestones_overdue: count(data.timeline, function (t) {
+      milestones_total: timeline.length,
+      milestones_complete: count(timeline, function (t) { return t.Status === "Complete"; }),
+      milestones_overdue: count(timeline, function (t) {
         var due = parseDate(t["Due date"]);
         return t.Status !== "Complete" && due && due < now;
       }),
-      milestones_due_14d: count(data.timeline, function (t) {
+      milestones_due_14d: count(timeline, function (t) {
         var due = parseDate(t["Due date"]);
         if (t.Status === "Complete" || !due) return false;
         var d = daysBetween(now, due);
@@ -172,14 +284,14 @@
       slides_outstanding: outstanding("Slides received"),
       agenda_slots_planned: plannedSlots,
       agenda_slots_filled: filled,
-      agenda_slots_tentative: count(data.agenda, function (a) { return a.Status === "Tentative"; }),
-      agenda_slots_unfilled: count(data.agenda, function (a) { return a.Status === "Unfilled"; }),
+      agenda_slots_tentative: count(agenda, function (a) { return a.Status === "Tentative"; }),
+      agenda_slots_unfilled: count(agenda, function (a) { return a.Status === "Unfilled"; }),
       registrations_total: registered,
       registrations_target: regTarget,
       registrations_vs_target: regTarget ? registered / regTarget : "",
       registrations_last_7d: last7,
-      registrations_cancelled: count(data.registrations, function (r) { return r.Status === "Cancelled"; }),
-      sponsors_committed_count: count(data.sponsors, function (s) { return s["Pipeline stage"] === "Committed"; }),
+      registrations_cancelled: count(registrations, function (r) { return r.Status === "Cancelled"; }),
+      sponsors_committed_count: count(sponsors, function (s) { return s["Pipeline stage"] === "Committed"; }),
       sponsors_committed_amount: committedAmt,
       sponsors_target: sponsorTarget,
       sponsors_vs_target: sponsorTarget ? committedAmt / sponsorTarget : "",
@@ -187,12 +299,12 @@
       budget_spent: spent,
       budget_remaining: budgeted - spent,
       budget_spent_vs_budget: budgeted ? spent / budgeted : "",
-      tasks_open: count(data.tasks, function (t) { return t.Status && t.Status !== "Done"; }),
-      tasks_overdue: count(data.tasks, function (t) {
+      tasks_open: count(tasks, function (t) { return t.Status && t.Status !== "Done"; }),
+      tasks_overdue: count(tasks, function (t) {
         var due = parseDate(t["Due date"]);
         return t.Status !== "Done" && due && due < now;
       }),
-      risks_open: count(data.risks, function (r) { return r.Status === "Open" || r.Status === "Mitigating"; }),
+      risks_open: count(risks, function (r) { return r.Status === "Open" || r.Status === "Mitigating"; }),
       attendance_total: overall ? toNumber(overall.Attended) : 0,
       no_show_rate: overall && toNumber(overall.Registered) ? (toNumber(overall.Registered) - toNumber(overall.Attended)) / toNumber(overall.Registered) : "",
       feedback_score: overall ? toNumber(overall["Feedback score"]) : "",
@@ -204,16 +316,16 @@
       milestones_total: "Milestones on the plan",
       milestones_complete: "Milestones complete",
       milestones_overdue: "Milestones overdue",
-      milestones_due_14d: "Milestones due in the next 14 days",
-      speakers_in_pipeline: "Speakers in the pipeline",
-      speakers_proposed: "Proposals received (Proposed)",
+      milestones_due_14d: "Milestones due in 14 days",
+      speakers_in_pipeline: "Speakers in pipeline",
+      speakers_proposed: "Proposals received",
       speakers_under_review: "Under review",
       speakers_accepted: "Accepted (awaiting confirm)",
       speakers_confirmed: "Confirmed speakers",
       speakers_confirmed_vs_target: "Confirmed speakers vs target",
-      bios_outstanding: "Bios still outstanding",
-      headshots_outstanding: "Headshots still outstanding",
-      slides_outstanding: "Slides still outstanding",
+      bios_outstanding: "Bios outstanding",
+      headshots_outstanding: "Headshots outstanding",
+      slides_outstanding: "Slides outstanding",
       agenda_slots_planned: "Planned agenda slots",
       agenda_slots_filled: "Agenda slots filled",
       agenda_slots_tentative: "Agenda slots tentative",
@@ -221,7 +333,7 @@
       registrations_total: "Registrations received",
       registrations_target: "Registration target",
       registrations_vs_target: "Registrations vs target",
-      registrations_last_7d: "Registrations in the last 7 days",
+      registrations_last_7d: "Registrations (last 7 days)",
       registrations_cancelled: "Cancelled registrations",
       sponsors_committed_count: "Sponsors committed",
       sponsors_committed_amount: "Sponsor amount committed",
@@ -239,6 +351,7 @@
       feedback_score: "Feedback score (post-event)",
       recording_views: "Recording views (post-event)"
     };
+
     var units = {
       days_to_event: "days",
       speakers_confirmed_vs_target: "ratio",
@@ -254,62 +367,82 @@
       feedback_score: "score"
     };
 
-    return { catalog: catalog, labels: labels, units: units, eventDate: eventDate };
+    return {
+      catalog: catalog,
+      labels: labels,
+      units: units,
+      targets: {
+        speakers: speakerTarget,
+        registrations: regTarget,
+        sponsors: sponsorTarget
+      },
+      eventDate: eventDate
+    };
   }
 
-  function formatValue(value, unit) {
-    if (value === "" || value == null) return "—";
-    if (unit === "ratio") return (Number(value) * 100).toFixed(1) + "%";
-    if (unit === "currency") return "$" + Number(value).toLocaleString("en-US", { maximumFractionDigits: 0 });
-    if (unit === "score") return Number(value).toFixed(1);
-    if (typeof value === "number") return value.toLocaleString("en-US");
-    return String(value);
+  /* -----------------------------------------------------------------------
+     Shared UI components (GRC Engineering Club design system)
+     ----------------------------------------------------------------------- */
+
+  function tagChip(text, extraClass) {
+    if (!text) return "";
+    return '<span class="tag' + (extraClass ? " " + extraClass : "") + '">' + escapeHtml(text) + "</span>";
   }
 
-  function kpiClass(id, value) {
-    if (id === "milestones_overdue" || id === "tasks_overdue" || id === "agenda_slots_unfilled") {
-      return Number(value) > 0 ? "danger" : "ok";
+  function statusDotClass(status) {
+    var s = String(status || "");
+    if (/overdue|unfilled|blocked/i.test(s)) return "is-danger";
+    if (/complete|filled|committed|confirmed|done|closed/i.test(s)) return "is-ok";
+    if (/tentative|progress|open|mitigat|accepted|proposal|conversation/i.test(s)) return "is-warn";
+    return "is-muted";
+  }
+
+  function statusCell(status) {
+    var s = String(status || "—");
+    return '<span class="status-cell"><span class="status-dot ' + statusDotClass(s) + '" aria-hidden="true"></span><span>' + escapeHtml(s) + "</span></span>";
+  }
+
+  function kpiDot(id, value) {
+    if (id === "milestones_overdue" || id === "tasks_overdue" || id === "agenda_slots_unfilled" || id === "risks_open") {
+      return '<span class="status-dot ' + (Number(value) > 0 ? "is-danger" : "is-ok") + '" aria-hidden="true"></span>';
     }
     return "";
   }
 
-  function barList(items, max, colorClass) {
-    return items.map(function (it) {
-      var pct = max ? Math.max(2, Math.round((it.value / max) * 100)) : 0;
-      return '<div class="bar-row"><div>' + escapeHtml(it.label) + '</div>' +
-        '<div class="bar-track"><div class="bar-fill ' + (it.color || colorClass || "") + '" style="width:' + pct + '%"></div></div>' +
-        '<div>' + escapeHtml(String(it.display != null ? it.display : it.value)) + "</div></div>";
-    }).join("");
+  function barList(items, max) {
+    var safeMax = max && max > 0 ? max : 1;
+    return '<div class="bar-list">' + items.map(function (it) {
+      var pct = it.value > 0 ? Math.max(2, Math.min(100, Math.round((it.value / safeMax) * 100))) : 0;
+      var fillCls = it.primary ? " is-primary" : (it.danger ? " is-danger" : "");
+      return '<div class="bar-row">' +
+        '<div class="bar-label" title="' + escapeHtml(it.label) + '">' + escapeHtml(it.label) + "</div>" +
+        '<div class="bar-track"><div class="bar-fill' + fillCls + '" style="width:' + pct + '%"></div></div>' +
+        '<div class="bar-value">' + escapeHtml(String(it.display != null ? it.display : it.value)) + "</div>" +
+        "</div>";
+    }).join("") + "</div>";
   }
 
-  function tagFor(status) {
-    var s = String(status);
-    var cls = "";
-    if (/overdue|unfilled|blocked/i.test(s)) cls = "overdue";
-    else if (/complete|filled|committed|done|closed/i.test(s)) cls = "complete";
-    else if (/tentative|progress|open|mitigat|accepted/i.test(s)) cls = "tentative";
-    return '<span class="tag ' + cls + '">' + escapeHtml(s) + "</span>";
-  }
-
-  function trendChart(registrations) {
+  function weeklyBuckets(registrations) {
     var counts = {};
-    registrations.forEach(function (r) {
+    (registrations || []).forEach(function (r) {
       if (r.Status !== "Registered") return;
       var key = r["Registered date"];
       if (!key) return;
       counts[key] = (counts[key] || 0) + 1;
     });
     var keys = Object.keys(counts).sort();
-    if (!keys.length) return "<p>No registration dates to chart.</p>";
-    // Weekly buckets for a readable sparkline
+    if (!keys.length) return [];
+
     var weeks = [];
     var weekMap = {};
     keys.forEach(function (k) {
       var d = parseDate(k);
       if (!d) return;
-      var start = new Date(d);
-      start.setDate(d.getDate() - d.getDay()); // Sunday start
-      var wk = start.toISOString().slice(0, 10);
+      var start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay());
+      var y = start.getFullYear();
+      var m = String(start.getMonth() + 1).padStart(2, "0");
+      var day = String(start.getDate()).padStart(2, "0");
+      var wk = y + "-" + m + "-" + day;
       if (!weekMap[wk]) {
         weekMap[wk] = { label: wk, value: 0 };
         weeks.push(weekMap[wk]);
@@ -317,44 +450,355 @@
       weekMap[wk].value += counts[k];
     });
     weeks.sort(function (a, b) { return a.label < b.label ? -1 : 1; });
-    var max = weeks.reduce(function (m, w) { return Math.max(m, w.value); }, 1);
-    var w = 520;
-    var h = 140;
-    var pad = 20;
-    var gap = (w - pad * 2) / Math.max(weeks.length, 1);
-    var points = weeks.map(function (wk, i) {
-      var x = pad + gap * i + gap / 2;
-      var y = h - pad - (wk.value / max) * (h - pad * 2);
-      return { x: x, y: y, v: wk.value, l: wk.label };
-    });
-    var d = points.map(function (p, i) { return (i ? "L" : "M") + p.x + " " + p.y; }).join(" ");
-    var circles = points.map(function (p) {
-      return '<circle cx="' + p.x + '" cy="' + p.y + '" r="3" fill="#2a6f7f"><title>' +
-        escapeHtml(p.l) + ": " + p.v + "</title></circle>";
-    }).join("");
-    var labels = points.filter(function (_p, i) { return i === 0 || i === points.length - 1; }).map(function (p) {
-      return '<text x="' + p.x + '" y="' + (h - 4) + '" text-anchor="middle">' + escapeHtml(p.l.slice(5)) + "</text>";
-    }).join("");
-    return '<svg class="chart" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Registrations by week">' +
-      '<polyline fill="none" stroke="#2a6f7f" stroke-width="2" points="' +
-      points.map(function (p) { return p.x + "," + p.y; }).join(" ") + '"></polyline>' +
-      circles + labels + "</svg>";
+    return weeks;
   }
 
-  function render(data, usedFallback, sources) {
+  function trendChart(registrations) {
+    var weeks = weeklyBuckets(registrations);
+    if (!weeks.length) return '<p class="empty-state">No registration dates to chart.</p>';
+
+    var max = weeks.reduce(function (m, w) { return Math.max(m, w.value); }, 1);
+    var w = 640;
+    var h = 180;
+    var padLeft = 36;
+    var padRight = 20;
+    var padTop = 16;
+    var padBottom = 28;
+    var plotW = w - padLeft - padRight;
+    var plotH = h - padTop - padBottom;
+    var step = plotW / Math.max(weeks.length, 1);
+    var barW = Math.max(4, Math.min(18, Math.floor(step * 0.35)));
+
+    var points = weeks.map(function (wk, i) {
+      var x = padLeft + step * i + step / 2;
+      var y = padTop + plotH - (wk.value / max) * plotH;
+      return { x: x, y: y, v: wk.value, l: wk.label };
+    });
+
+    // Horizontal hairline gridlines (0, mid, max)
+    var midVal = Math.round(max / 2);
+    var yLines = [
+      { y: padTop, label: String(max) },
+      { y: padTop + plotH / 2, label: String(midVal) },
+      { y: padTop + plotH, label: "0" }
+    ];
+    var grid = yLines.map(function (g) {
+      return '<line class="chart-grid-line" x1="' + padLeft + '" y1="' + g.y + '" x2="' + (w - padRight) + '" y2="' + g.y + '"></line>' +
+        '<text class="chart-axis-label" x="' + (padLeft - 8) + '" y="' + (g.y + 4) + '" text-anchor="end">' + escapeHtml(g.label) + "</text>";
+    }).join("");
+
+    // Subtle raised bars behind the orange trend line
+    var bars = points.map(function (p) {
+      var bh = Math.max(2, padTop + plotH - p.y);
+      return '<rect class="chart-bar" x="' + (p.x - barW / 2) + '" y="' + p.y + '" width="' + barW + '" height="' + bh + '" rx="2">' +
+        "<title>Week of " + escapeHtml(p.l) + ": " + p.v + " registered</title></rect>";
+    }).join("");
+
+    var polyline = '<polyline class="chart-line" points="' +
+      points.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ") +
+      '"></polyline>';
+
+    var dots = points.map(function (p) {
+      return '<circle class="chart-dot" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3">' +
+        "<title>Week of " + escapeHtml(p.l) + ": " + p.v + " registered</title></circle>";
+    }).join("");
+
+    var labelIndices = [0];
+    if (points.length > 2) labelIndices.push(Math.floor((points.length - 1) / 2));
+    if (points.length > 1) labelIndices.push(points.length - 1);
+
+    var xLabels = labelIndices.map(function (idx) {
+      var p = points[idx];
+      return '<text class="chart-axis-label" x="' + p.x.toFixed(1) + '" y="' + (h - 6) + '" text-anchor="middle">' + escapeHtml(p.l.slice(5)) + "</text>";
+    }).join("");
+
+    return '<svg class="chart" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Aggregate registrations by week">' +
+      grid + bars + polyline + dots + xLabels + "</svg>";
+  }
+
+  /* -----------------------------------------------------------------------
+     PUBLIC VIEW rendering
+     ----------------------------------------------------------------------- */
+
+  function renderPublicProgramme(agenda) {
+    var filledRows = (agenda || []).filter(function (a) {
+      return a.Status === "Filled";
+    });
+
+    // Collect unique day labels in sheet order
+    var days = [];
+    filledRows.forEach(function (a) {
+      var dl = a["Day label"] || "";
+      if (dl && days.indexOf(dl) === -1) days.push(dl);
+    });
+
+    // Reset selectedDay if it no longer exists
+    if (state.selectedDay !== "all" && days.indexOf(state.selectedDay) === -1) {
+      state.selectedDay = "all";
+    }
+
+    // Render Day 1 / Day 2 filter controls
+    var filterRoot = document.getElementById("programme-filters");
+    var filterItems = [{ value: "all", label: "All days" }].concat(days.map(function (d) {
+      return { value: d, label: shortDayLabel(d) };
+    }));
+    filterRoot.innerHTML = filterItems.map(function (item) {
+      var active = state.selectedDay === item.value;
+      return '<button type="button" class="filter-btn' + (active ? " is-active" : "") + '" data-day="' +
+        escapeHtml(item.value) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+        escapeHtml(item.label) + "</button>";
+    }).join("");
+
+    var visible = state.selectedDay === "all"
+      ? filledRows
+      : filledRows.filter(function (a) { return a["Day label"] === state.selectedDay; });
+
+    var sessionCount = visible.filter(function (a) {
+      return a["Session type"] !== "Housekeeping" && a["Session type"] !== "Break";
+    }).length;
+    var housekeepingCount = visible.filter(function (a) {
+      return a["Session type"] === "Housekeeping";
+    }).length;
+    var scopeLabel = state.selectedDay === "all"
+      ? "Published programme"
+      : shortDayLabel(state.selectedDay);
+    var programmeMetaParts = [
+      scopeLabel,
+      sessionCount + " " + (sessionCount === 1 ? "session" : "sessions")
+    ];
+    if (housekeepingCount > 0) {
+      programmeMetaParts.push(housekeepingCount + " housekeeping");
+    }
+    document.getElementById("public-programme-meta").textContent = programmeMetaParts.join(" · ");
+
+    var tableRoot = document.getElementById("public-programme");
+    if (!visible.length) {
+      tableRoot.innerHTML = '<p class="empty-state">No published sessions for this day yet.</p>';
+      return;
+    }
+
+    tableRoot.innerHTML =
+      "<table><thead><tr>" +
+      "<th>Slot</th>" +
+      (state.selectedDay === "all" ? "<th>Day</th>" : "") +
+      "<th>Time</th>" +
+      "<th>Track</th>" +
+      "<th>Session</th>" +
+      "<th>Speaker</th>" +
+      "<th>Room</th>" +
+      "<th>Status</th>" +
+      "</tr></thead><tbody>" +
+      visible.map(function (a) {
+        var dayCol = state.selectedDay === "all"
+          ? '<td><div class="cell-stack"><span>' + escapeHtml(shortDayLabel(a["Day label"])) + '</span><span class="cell-sub tabular">' + escapeHtml(a.Date || "") + "</span></div></td>"
+          : "";
+        return "<tr>" +
+          "<td>" + tagChip(a["Slot ID"]) + "</td>" +
+          dayCol +
+          '<td class="cell-mono">' + escapeHtml(a.Start) + "–" + escapeHtml(a.End) + "</td>" +
+          "<td>" + tagChip(a.Track) + "</td>" +
+          '<td><div class="cell-stack"><span>' + escapeHtml(a["Session title"]) + '</span><span class="cell-sub">' + escapeHtml(a["Session type"]) + "</span></div></td>" +
+          '<td class="cell-muted">' + escapeHtml(a["Speaker name"] || "—") + "</td>" +
+          '<td class="cell-muted">' + escapeHtml(a.Room || "—") + "</td>" +
+          "<td>" + statusCell(a.Status) + "</td>" +
+          "</tr>";
+      }).join("") +
+      "</tbody></table>";
+  }
+
+  function renderPublic(data) {
     var settings = settingMap(data.config);
     var k = computeKpis(data, settings);
-    var name = settings["Event name"] || "Summit dashboard";
+    var name = settings["Event name"] || "GRC Engineering Club Summit 2027";
     var month = settings["Event month"] || "";
     var tz = settings["Time zone"] || "";
     var placeholder = settings["Event date (placeholder)"] || "";
 
-    document.getElementById("event-name").textContent = name;
-    document.getElementById("event-sub").textContent =
-      month + (placeholder ? "  ·  placeholder date " + placeholder : "") + (tz ? "  ·  " + tz : "");
-    document.getElementById("days-to-event").textContent = k.catalog.days_to_event === "" ? "—" : k.catalog.days_to_event;
-    document.title = name + " — dashboard";
+    document.getElementById("public-event-name").textContent = name;
+    document.getElementById("public-event-sub").textContent =
+      [month, placeholder ? "Placeholder date " + placeholder : "", tz].filter(Boolean).join(" · ");
+    document.getElementById("public-days-to-event").textContent =
+      k.catalog.days_to_event === "" ? "—" : formatValue(k.catalog.days_to_event, "count");
+    document.getElementById("public-date-caption").textContent =
+      placeholder ? "to " + placeholder + " (placeholder)" : "date to be confirmed";
 
+    // Tier summary for public sponsors KPI (no dollar amounts)
+    var committedSponsors = (data.sponsors || []).filter(function (s) {
+      return s["Pipeline stage"] === "Committed";
+    });
+    var tierCounts = {};
+    committedSponsors.forEach(function (s) {
+      var t = s.Tier || "Sponsor";
+      tierCounts[t] = (tierCounts[t] || 0) + 1;
+    });
+    var tierOrder = ["Title", "Gold", "Silver", "Community"];
+    var extraTiers = Object.keys(tierCounts).filter(function (t) {
+      return tierOrder.indexOf(t) === -1;
+    }).sort();
+    var tierSummary = tierOrder.concat(extraTiers).filter(function (t) { return tierCounts[t]; }).map(function (t) {
+      return tierCounts[t] + " " + t;
+    }).join(" · ");
+
+    var publicCards = [
+      {
+        id: "registrations_total",
+        label: "Registrations",
+        value: formatValue(k.catalog.registrations_total, "count"),
+        note: k.catalog.registrations_target
+          ? formatValue(k.catalog.registrations_vs_target, "ratio") + " of " + formatValue(k.catalog.registrations_target, "count") + " target"
+          : "Aggregate registered count"
+      },
+      {
+        id: "speakers_confirmed",
+        label: "Confirmed speakers",
+        value: formatValue(k.catalog.speakers_confirmed, "count"),
+        note: k.targets.speakers
+          ? formatValue(k.catalog.speakers_confirmed_vs_target, "ratio") + " of " + formatValue(k.targets.speakers, "count") + " target"
+          : "Confirmed on programme"
+      },
+      {
+        id: "agenda_slots_filled",
+        label: "Published sessions",
+        value: formatValue(k.catalog.agenda_slots_filled, "count"),
+        note: k.catalog.agenda_slots_planned
+          ? "of " + formatValue(k.catalog.agenda_slots_planned, "count") + " planned slots"
+          : "Filled sessions"
+      },
+      {
+        id: "sponsors_committed_count",
+        label: "Confirmed sponsors",
+        value: formatValue(k.catalog.sponsors_committed_count, "count"),
+        note: tierSummary || "Committed organisations"
+      }
+    ];
+
+    document.getElementById("public-kpis").innerHTML = publicCards.map(function (c) {
+      return '<article class="kpi">' +
+        '<div class="kpi-top"><span class="kpi-label">' + escapeHtml(c.label) + "</span>" + tagChip(c.id) + "</div>" +
+        '<div class="kpi-value">' + escapeHtml(c.value) + "</div>" +
+        '<div class="kpi-foot"><span>' + escapeHtml(c.note) + "</span></div>" +
+        "</article>";
+    }).join("");
+
+    // Published Filled programme
+    renderPublicProgramme(data.agenda);
+
+    // Confirmed speakers only (never Email or internal asset tracking)
+    var confirmedSpeakers = (data.speakers || []).filter(function (s) {
+      return s.Status === "Confirmed";
+    });
+    document.getElementById("public-speakers-meta").textContent =
+      "Confirmed speakers · " + confirmedSpeakers.length + " on programme";
+    var speakersRoot = document.getElementById("public-speakers");
+    if (!confirmedSpeakers.length) {
+      speakersRoot.innerHTML = '<div class="card"><p class="empty-state">No confirmed speakers published yet.</p></div>';
+    } else {
+      speakersRoot.innerHTML = confirmedSpeakers.map(function (s) {
+        var metaParts = [s.Organization, s.Country].filter(Boolean).join(" · ");
+        return '<article class="card speaker-card">' +
+          '<div class="speaker-card-head">' + tagChip(s["Speaker ID"]) + tagChip(s.Track) + "</div>" +
+          '<div><div class="speaker-name">' + escapeHtml(s["Full name"]) + '</div><div class="speaker-org">' + escapeHtml(metaParts) + "</div></div>" +
+          '<p class="speaker-talk">' + escapeHtml(s["Proposed session title"]) + "</p>" +
+          "</article>";
+      }).join("");
+    }
+
+    // Confirmed sponsors only (never dollar amounts or unannounced pipeline)
+    var tierRank = { Title: 0, Gold: 1, Silver: 2, Community: 3 };
+    var sortedSponsors = committedSponsors.slice().sort(function (a, b) {
+      var ra = tierRank[a.Tier] != null ? tierRank[a.Tier] : 99;
+      var rb = tierRank[b.Tier] != null ? tierRank[b.Tier] : 99;
+      if (ra !== rb) return ra - rb;
+      return String(a.Organization || "").localeCompare(String(b.Organization || ""));
+    });
+    document.getElementById("public-sponsors-meta").textContent =
+      "Confirmed sponsors · " + sortedSponsors.length + (sortedSponsors.length === 1 ? " organisation" : " organisations");
+    var sponsorsRoot = document.getElementById("public-sponsors");
+    if (!sortedSponsors.length) {
+      sponsorsRoot.innerHTML = '<div class="card"><p class="empty-state">No confirmed sponsors published yet.</p></div>';
+    } else {
+      sponsorsRoot.innerHTML = sortedSponsors.map(function (s) {
+        return '<article class="card sponsor-card">' +
+          '<div class="sponsor-card-top">' + tagChip(s["Sponsor ID"]) + tagChip(s.Tier) + "</div>" +
+          '<div class="sponsor-name">' + escapeHtml(s.Organization) + "</div>" +
+          "<div>" + statusCell("Confirmed") + "</div>" +
+          "</article>";
+      }).join("");
+    }
+
+    // Aggregate weekly trend (no attendee PII)
+    var weeks = weeklyBuckets(data.registrations);
+    document.getElementById("public-reg-chart").innerHTML = trendChart(data.registrations);
+    document.getElementById("public-reg-progress").innerHTML = barList([
+      {
+        label: "Registered vs target",
+        value: k.catalog.registrations_total,
+        display: formatValue(k.catalog.registrations_total, "count") + " / " + formatValue(k.catalog.registrations_target, "count"),
+        primary: true
+      }
+    ], k.catalog.registrations_target || k.catalog.registrations_total || 1);
+    document.getElementById("public-reg-caption").textContent =
+      formatValue(k.catalog.registrations_total, "count") + " registered (" +
+      formatValue(k.catalog.registrations_vs_target, "ratio") + " of target) · " +
+      weeks.length + " weekly buckets · aggregate counts only";
+  }
+
+  /* -----------------------------------------------------------------------
+     ADMIN VIEW rendering
+     ----------------------------------------------------------------------- */
+
+  function renderAdmin(data) {
+    var settings = settingMap(data.config);
+    var k = computeKpis(data, settings);
+    var name = settings["Event name"] || "GRC Engineering Club Summit 2027";
+    var month = settings["Event month"] || "";
+    var tz = settings["Time zone"] || "";
+    var placeholder = settings["Event date (placeholder)"] || "";
+
+    // Status strip
+    var statusText = document.getElementById("admin-status-text");
+    var statusActions = document.getElementById("admin-status-actions");
+    if (state.adminSource === "sheets") {
+      statusText.innerHTML =
+        '<span class="status-cell"><span class="status-dot is-ok" aria-hidden="true"></span><span>Connected to private Google Sheet</span></span>' +
+        tagChip("Registrations!A3:H5000") +
+        (state.adminLoadedAt ? '<span class="meta">Synced ' + escapeHtml(formatTime(state.adminLoadedAt)) + "</span>" : "");
+      statusActions.innerHTML =
+        '<button type="button" class="btn btn-secondary btn-sm" id="btn-admin-refresh">Refresh</button>' +
+        '<button type="button" class="btn btn-secondary btn-sm" id="btn-admin-signout">Sign out</button>';
+      document.getElementById("btn-admin-refresh").addEventListener("click", handleRefreshPrivateSheet);
+      document.getElementById("btn-admin-signout").addEventListener("click", handleSignOut);
+    } else {
+      var g = getGoogleAuthConfig();
+      var partialConfig = Boolean(g.clientId) !== Boolean(g.spreadsheetId);
+      var missingKey = g.clientId ? "googleAuth.spreadsheetId" : "googleAuth.clientId";
+      var statusLabel = "Previewing Admin view with EXAMPLE DATA";
+      var statusBadge = "Fallback mode";
+      if (state.adminSource === "published") {
+        statusLabel = "Previewing Admin view from published CSV URLs";
+        statusBadge = "Published CSV";
+      } else if (state.adminSource === "mixed") {
+        statusLabel = "Previewing Admin view with published CSVs and EXAMPLE DATA";
+        statusBadge = "Published + EXAMPLE";
+      }
+      var configHint = partialConfig
+        ? "Partial Google Sign-In config: add <code>" + missingKey + "</code> in <code>web-app/config.js</code> to enable private Sheet sign-in (see <code>docs/GOOGLE_AUTH_SETUP.md</code>)"
+        : "Add <code>googleAuth.clientId</code> and <code>spreadsheetId</code> in <code>web-app/config.js</code> to gate with Google Sign-In (see <code>docs/GOOGLE_AUTH_SETUP.md</code>)";
+      statusText.innerHTML =
+        '<span class="status-cell"><span class="status-dot is-warn" aria-hidden="true"></span><span>' + escapeHtml(statusLabel) + "</span></span>" +
+        '<span class="meta">' + configHint + "</span>";
+      statusActions.innerHTML = tagChip(statusBadge);
+    }
+
+    document.getElementById("admin-event-name").textContent = name;
+    document.getElementById("admin-event-sub").textContent =
+      [month, placeholder ? "Placeholder date " + placeholder : "", tz].filter(Boolean).join(" · ");
+    document.getElementById("admin-days-to-event").textContent =
+      k.catalog.days_to_event === "" ? "—" : formatValue(k.catalog.days_to_event, "count");
+    document.getElementById("admin-date-caption").textContent =
+      placeholder ? "to " + placeholder + " (placeholder)" : "date to be confirmed";
+
+    // Headline KPIs driven by Config B14:B18
     var headlineIds = [
       settings["Headline KPI 1"],
       settings["Headline KPI 2"],
@@ -363,120 +807,585 @@
       settings["Headline KPI 5"]
     ].filter(function (id) { return id && String(id).trim(); });
 
-    var kpiRoot = document.getElementById("kpis");
-    kpiRoot.innerHTML = headlineIds.map(function (id) {
+    document.getElementById("admin-kpis").innerHTML = headlineIds.map(function (id) {
       var label = k.labels[id] || id;
       var unit = k.units[id] || "count";
       var value = k.catalog[id];
-      var cls = kpiClass(id, value);
-      return '<article class="kpi ' + cls + '"><div class="label">' + escapeHtml(label) +
-        '</div><div class="value">' + escapeHtml(formatValue(value, unit)) +
-        '</div><div class="hint"><code>' + escapeHtml(id) + "</code></div></article>";
+      return '<article class="kpi">' +
+        '<div class="kpi-top"><span class="kpi-label">' + escapeHtml(label) + "</span>" + kpiDot(id, value) + "</div>" +
+        '<div class="kpi-value">' + escapeHtml(formatValue(value, unit)) + "</div>" +
+        '<div class="kpi-foot">' + tagChip(id) + "</div>" +
+        "</article>";
     }).join("");
 
-    // Speakers pipeline
+    // Speaker pipeline (flat 4px bars, orange on primary Confirmed bar)
     var pipe = [
       { label: "Proposed", value: k.catalog.speakers_proposed },
       { label: "Under review", value: k.catalog.speakers_under_review },
       { label: "Accepted", value: k.catalog.speakers_accepted },
-      { label: "Confirmed", value: k.catalog.speakers_confirmed, color: "navy" }
+      { label: "Confirmed", value: k.catalog.speakers_confirmed, primary: true }
     ];
     var pipeMax = Math.max.apply(null, pipe.map(function (p) { return p.value; }).concat([1]));
-    document.getElementById("speaker-pipeline").innerHTML = barList(pipe, pipeMax, "") +
-      '<p class="hint" style="color:var(--muted);font-size:0.85rem;margin:10px 0 0">Outstanding for accepted or confirmed: ' +
-      k.catalog.bios_outstanding + " bios, " + k.catalog.headshots_outstanding + " headshots, " +
-      k.catalog.slides_outstanding + " decks.</p>";
+    document.getElementById("speaker-pipeline").innerHTML = barList(pipe, pipeMax) +
+      '<p class="card-note">Outstanding for accepted or confirmed: ' +
+      '<span class="tabular">' + k.catalog.bios_outstanding + "</span> bios, " +
+      '<span class="tabular">' + k.catalog.headshots_outstanding + "</span> headshots, " +
+      '<span class="tabular">' + k.catalog.slides_outstanding + "</span> decks.</p>";
 
-    // Agenda
+    // Agenda slots (flat 4px bars, orange on Filled, danger on Unfilled)
     document.getElementById("agenda-bars").innerHTML = barList([
-      { label: "Filled", value: k.catalog.agenda_slots_filled, color: "navy" },
-      { label: "Tentative", value: k.catalog.agenda_slots_tentative, color: "gold" },
-      { label: "Unfilled", value: k.catalog.agenda_slots_unfilled, color: "danger" }
-    ], k.catalog.agenda_slots_planned || 16, "");
+      { label: "Filled", value: k.catalog.agenda_slots_filled, primary: true },
+      { label: "Tentative", value: k.catalog.agenda_slots_tentative },
+      { label: "Unfilled", value: k.catalog.agenda_slots_unfilled, danger: true }
+    ], k.catalog.agenda_slots_planned || 16) +
+      '<p class="card-note">Planned session slots: <span class="tabular">' +
+      formatValue(k.catalog.agenda_slots_planned, "count") + "</span> (breaks and housekeeping excluded).</p>";
 
-    var unfilledRows = data.agenda.filter(function (a) { return a.Status === "Unfilled" || a.Status === "Tentative"; });
-    document.getElementById("agenda-table").innerHTML = "<table><thead><tr><th>Day</th><th>Time</th><th>Track</th><th>Title</th><th>Status</th></tr></thead><tbody>" +
-      unfilledRows.map(function (a) {
-        return "<tr><td>" + escapeHtml(a["Day label"]) + "</td><td>" + escapeHtml(a.Start) +
-          "–" + escapeHtml(a.End) + "</td><td>" + escapeHtml(a.Track) + "</td><td>" +
-          escapeHtml(a["Session title"]) + "</td><td>" + tagFor(a.Status) + "</td></tr>";
-      }).join("") + "</tbody></table>";
+    // Unfilled and tentative slots table
+    var unfilledRows = (data.agenda || []).filter(function (a) {
+      return a.Status === "Unfilled" || a.Status === "Tentative";
+    });
+    document.getElementById("agenda-table").innerHTML = unfilledRows.length
+      ? "<table><thead><tr><th>Slot</th><th>Day</th><th>Time</th><th>Track</th><th>Title</th><th>Status</th></tr></thead><tbody>" +
+        unfilledRows.map(function (a) {
+          return "<tr>" +
+            "<td>" + tagChip(a["Slot ID"]) + "</td>" +
+            '<td class="cell-muted">' + escapeHtml(shortDayLabel(a["Day label"])) + "</td>" +
+            '<td class="cell-mono">' + escapeHtml(a.Start) + "–" + escapeHtml(a.End) + "</td>" +
+            "<td>" + tagChip(a.Track) + "</td>" +
+            "<td>" + escapeHtml(a["Session title"]) + "</td>" +
+            "<td>" + statusCell(a.Status) + "</td>" +
+            "</tr>";
+        }).join("") + "</tbody></table>"
+      : '<p class="empty-state">All planned agenda slots are filled.</p>';
 
-    // Timeline overdue / upcoming
+    // Timeline overdue / due in next 30 days
     var now = today();
-    var overdue = data.timeline.filter(function (t) {
+    var overdue = (data.timeline || []).filter(function (t) {
       var due = parseDate(t["Due date"]);
       return t.Status !== "Complete" && due && due < now;
     });
-    var upcoming = data.timeline.filter(function (t) {
+    var upcoming = (data.timeline || []).filter(function (t) {
       var due = parseDate(t["Due date"]);
       if (t.Status === "Complete" || !due) return false;
       var d = daysBetween(now, due);
       return d >= 0 && d <= 30;
     });
-    function milestoneTable(rows) {
-      if (!rows.length) return "<p>None right now.</p>";
-      return "<table><thead><tr><th>Milestone</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>" +
+
+    function milestoneTable(rows, markOverdue) {
+      if (!rows.length) return '<p class="empty-state">None right now.</p>';
+      return "<table><thead><tr><th>ID</th><th>Milestone</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>" +
         rows.map(function (t) {
-          return "<tr><td>" + escapeHtml(t.Milestone) + "</td><td>" + escapeHtml(t.Owner) +
-            "</td><td>" + escapeHtml(t["Due date"]) + "</td><td>" + tagFor(t.Status) + "</td></tr>";
+          var statusText = markOverdue ? (t.Status ? t.Status + " · Overdue" : "Overdue") : t.Status;
+          return "<tr>" +
+            "<td>" + tagChip(t["Milestone ID"]) + "</td>" +
+            "<td>" + escapeHtml(t.Milestone) + "</td>" +
+            '<td class="cell-muted">' + escapeHtml(t.Owner) + "</td>" +
+            '<td class="cell-mono">' + escapeHtml(t["Due date"]) + "</td>" +
+            "<td>" + statusCell(statusText) + "</td>" +
+            "</tr>";
         }).join("") + "</tbody></table>";
     }
-    document.getElementById("overdue-milestones").innerHTML = milestoneTable(overdue);
-    document.getElementById("upcoming-milestones").innerHTML = milestoneTable(upcoming);
+    document.getElementById("overdue-milestones").innerHTML = milestoneTable(overdue, true);
+    document.getElementById("upcoming-milestones").innerHTML = milestoneTable(upcoming, false);
 
-    document.getElementById("reg-chart").innerHTML = trendChart(data.registrations);
-    document.getElementById("reg-caption").textContent =
-      k.catalog.registrations_total + " registered of " + k.catalog.registrations_target +
-      " target (" + formatValue(k.catalog.registrations_vs_target, "ratio") + "). " +
-      k.catalog.registrations_last_7d + " in the last 7 days, " + k.catalog.registrations_cancelled + " cancelled.";
+    // Registrations trend & ticket type breakdown (columns A:H only)
+    document.getElementById("admin-reg-chart").innerHTML = trendChart(data.registrations);
+    document.getElementById("admin-reg-caption").textContent =
+      formatValue(k.catalog.registrations_total, "count") + " registered of " +
+      formatValue(k.catalog.registrations_target, "count") + " target (" +
+      formatValue(k.catalog.registrations_vs_target, "ratio") + "). " +
+      formatValue(k.catalog.registrations_last_7d, "count") + " in the last 7 days, " +
+      formatValue(k.catalog.registrations_cancelled, "count") + " cancelled.";
 
+    var ticketCounts = {};
+    (data.registrations || []).forEach(function (r) {
+      if (r.Status !== "Registered") return;
+      var tt = r["Ticket type"] || "Other";
+      ticketCounts[tt] = (ticketCounts[tt] || 0) + 1;
+    });
+    var ticketRows = Object.keys(ticketCounts).map(function (tt) {
+      return { label: tt, value: ticketCounts[tt] };
+    }).sort(function (a, b) { return b.value - a.value; });
+    if (ticketRows.length) {
+      ticketRows[0].primary = true;
+      document.getElementById("admin-reg-breakdown").innerHTML =
+        barList(ticketRows, ticketRows[0].value) +
+        '<p class="card-note">Computed from <code>Registrations!A3:H5000</code> (non-personal columns only).</p>';
+    } else {
+      document.getElementById("admin-reg-breakdown").innerHTML =
+        '<p class="empty-state">No registered tickets yet.</p>';
+    }
+
+    // Sponsors pipeline (Committed counts Amount committed only)
     var stages = ["Prospect", "Conversation", "Proposal", "Committed", "Declined"];
     var stageRows = stages.map(function (st) {
-      var n = data.sponsors.filter(function (s) { return s["Pipeline stage"] === st; }).length;
-      var amt = data.sponsors.filter(function (s) { return s["Pipeline stage"] === st; })
-        .reduce(function (s, r) { return s + toNumber(r["Amount committed"] || r["Amount asked"]); }, 0);
-      return { label: st, value: n, display: n + (st === "Committed" ? " · " + formatValue(amt, "currency") : ""), color: st === "Committed" ? "navy" : "" };
+      var matching = (data.sponsors || []).filter(function (s) { return s["Pipeline stage"] === st; });
+      var amt = st === "Committed"
+        ? matching.reduce(function (s, r) { return s + toNumber(r["Amount committed"]); }, 0)
+        : 0;
+      return {
+        label: st,
+        value: matching.length,
+        display: matching.length + (st === "Committed" ? " · " + formatValue(amt, "currency") : ""),
+        primary: st === "Committed"
+      };
     });
-    document.getElementById("sponsor-bars").innerHTML = barList(stageRows, Math.max.apply(null, stageRows.map(function (s) { return s.value; }).concat([1])), "") +
-      '<p style="color:var(--muted);font-size:0.85rem;margin:10px 0 0">Committed ' +
-      formatValue(k.catalog.sponsors_committed_amount, "currency") + " of " +
-      formatValue(k.catalog.sponsors_target, "currency") + " (" + formatValue(k.catalog.sponsors_vs_target, "ratio") + ").</p>";
+    var sponsorMax = Math.max.apply(null, stageRows.map(function (s) { return s.value; }).concat([1]));
+    document.getElementById("sponsor-bars").innerHTML = barList(stageRows, sponsorMax) +
+      '<p class="card-note">Committed <span class="tabular">' +
+      formatValue(k.catalog.sponsors_committed_amount, "currency") + "</span> of " +
+      '<span class="tabular">' + formatValue(k.catalog.sponsors_target, "currency") + "</span> (" +
+      formatValue(k.catalog.sponsors_vs_target, "ratio") + ").</p>";
 
+    // Budget
     document.getElementById("budget-bars").innerHTML = barList([
-      { label: "Spent", value: k.catalog.budget_spent, display: formatValue(k.catalog.budget_spent, "currency"), color: "gold" },
-      { label: "Remaining", value: k.catalog.budget_remaining, display: formatValue(k.catalog.budget_remaining, "currency"), color: "navy" }
-    ], k.catalog.budget_budgeted, "");
+      { label: "Spent", value: k.catalog.budget_spent, display: formatValue(k.catalog.budget_spent, "currency"), primary: true },
+      { label: "Remaining", value: k.catalog.budget_remaining, display: formatValue(k.catalog.budget_remaining, "currency") }
+    ], k.catalog.budget_budgeted || 1) +
+      '<p class="card-note">Total budgeted <span class="tabular">' +
+      formatValue(k.catalog.budget_budgeted, "currency") + "</span> (" +
+      formatValue(k.catalog.budget_spent_vs_budget, "ratio") + " spent).</p>";
 
-    var openTasks = data.tasks.filter(function (t) { return t.Status && t.Status !== "Done"; });
-    document.getElementById("tasks-table").innerHTML = "<table><thead><tr><th>Task</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>" +
-      openTasks.map(function (t) {
-        var overdue = truthy(t.Overdue) || (t.Status !== "Done" && parseDate(t["Due date"]) && parseDate(t["Due date"]) < now);
-        return "<tr><td>" + escapeHtml(t.Task) + "</td><td>" + escapeHtml(t.Owner) +
-          "</td><td>" + escapeHtml(t["Due date"]) + (overdue ? " " + tagFor("Overdue") : "") +
-          "</td><td>" + tagFor(t.Status) + "</td></tr>";
-      }).join("") + "</tbody></table>";
+    // Open tasks table
+    var openTasks = (data.tasks || []).filter(function (t) { return t.Status && t.Status !== "Done"; });
+    document.getElementById("tasks-table").innerHTML = openTasks.length
+      ? "<table><thead><tr><th>ID</th><th>Task</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>" +
+        openTasks.map(function (t) {
+          var due = parseDate(t["Due date"]);
+          var isOverdue = t.Status !== "Done" && (due ? due < now : truthy(t.Overdue));
+          var taskStatus = isOverdue ? (t.Status + " · Overdue") : t.Status;
+          return "<tr>" +
+            "<td>" + tagChip(t["Task ID"]) + "</td>" +
+            "<td>" + escapeHtml(t.Task) + "</td>" +
+            '<td class="cell-muted">' + escapeHtml(t.Owner) + "</td>" +
+            '<td class="cell-mono">' + escapeHtml(t["Due date"]) + "</td>" +
+            "<td>" + statusCell(taskStatus) + "</td>" +
+            "</tr>";
+        }).join("") + "</tbody></table>"
+      : '<p class="empty-state">No open tasks.</p>';
 
-    var openRisks = data.risks.filter(function (r) { return r.Status === "Open" || r.Status === "Mitigating"; });
-    document.getElementById("risks-table").innerHTML = "<table><thead><tr><th>Risk</th><th>L / I</th><th>Owner</th><th>Status</th></tr></thead><tbody>" +
-      openRisks.map(function (r) {
-        return "<tr><td>" + escapeHtml(r.Risk) + "</td><td>" + escapeHtml(r.Likelihood) + " / " +
-          escapeHtml(r.Impact) + "</td><td>" + escapeHtml(r.Owner) + "</td><td>" + tagFor(r.Status) + "</td></tr>";
-      }).join("") + "</tbody></table>";
+    // Open risks table
+    var openRisks = (data.risks || []).filter(function (r) {
+      return r.Status === "Open" || r.Status === "Mitigating";
+    });
+    document.getElementById("risks-table").innerHTML = openRisks.length
+      ? "<table><thead><tr><th>ID</th><th>Risk</th><th>Likelihood / impact</th><th>Owner</th><th>Status</th></tr></thead><tbody>" +
+        openRisks.map(function (r) {
+          return "<tr>" +
+            "<td>" + tagChip(r["Risk ID"]) + "</td>" +
+            "<td>" + escapeHtml(r.Risk) + "</td>" +
+            "<td>" + tagChip(r.Likelihood + " / " + r.Impact) + "</td>" +
+            '<td class="cell-muted">' + escapeHtml(r.Owner) + "</td>" +
+            "<td>" + statusCell(r.Status) + "</td>" +
+            "</tr>";
+        }).join("") + "</tbody></table>"
+      : '<p class="empty-state">No open or mitigating risks.</p>';
 
-    var simulated = String(settings["Post-event data is simulated"] || "Yes") === "Yes";
+    // Post-event
+    var simulated = !/^no$/i.test(String(settings["Post-event data is simulated"] || "Yes").trim());
     document.getElementById("post-event").innerHTML =
-      (simulated ? "<p style='color:var(--warn)'>Simulated example figures — ignore these until the summit has happened.</p>" : "") +
-      "<p>Attendance " + formatValue(k.catalog.attendance_total, "count") +
-      " · no-show " + formatValue(k.catalog.no_show_rate, "ratio") +
-      " · feedback " + formatValue(k.catalog.feedback_score, "score") +
-      " · recording views " + formatValue(k.catalog.recording_views, "count") + ".</p>";
-
-    var sourceNote = usedFallback
-      ? "Showing bundled EXAMPLE DATA from <code>web-app/data/</code>. Add published-to-web CSV URLs in <code>config.js</code> only for non-sensitive tabs."
-      : "Loaded at least one tab from a published-to-web URL in <code>config.js</code>. Recheck that those tabs contain no personal data.";
-    document.getElementById("source-note").innerHTML = sourceNote + " Sources: " + escapeHtml(sources.join(", ")) + ".";
+      (simulated ? '<div class="post-event-banner"><span class="status-dot is-warn" aria-hidden="true"></span>' + tagChip("Simulated") + '<span class="meta">Example post-event figures: ignore until the summit has happened</span></div>' : "") +
+      '<div class="stat-strip">' +
+      '<div class="stat-strip-item"><span class="meta">Attendance</span><span class="stat-strip-value">' + escapeHtml(formatValue(k.catalog.attendance_total, "count")) + "</span></div>" +
+      '<div class="stat-strip-item"><span class="meta">No-show rate</span><span class="stat-strip-value">' + escapeHtml(formatValue(k.catalog.no_show_rate, "ratio")) + "</span></div>" +
+      '<div class="stat-strip-item"><span class="meta">Feedback score</span><span class="stat-strip-value">' + escapeHtml(formatValue(k.catalog.feedback_score, "score")) + "</span></div>" +
+      '<div class="stat-strip-item"><span class="meta">Recording views</span><span class="stat-strip-value">' + escapeHtml(formatValue(k.catalog.recording_views, "count")) + "</span></div>" +
+      "</div>";
   }
+
+  /* -----------------------------------------------------------------------
+     Google Identity Services OAuth + Google Sheets API v4 values:batchGet
+     ----------------------------------------------------------------------- */
+
+  function getGoogleAuthConfig() {
+    var cfg = (window.SUMMIT_DASHBOARD_CONFIG && window.SUMMIT_DASHBOARD_CONFIG.googleAuth) || {};
+    return {
+      clientId: cfg.clientId ? String(cfg.clientId).trim() : "",
+      spreadsheetId: cfg.spreadsheetId ? String(cfg.spreadsheetId).trim() : ""
+    };
+  }
+
+  function isGoogleAuthConfigured() {
+    var g = getGoogleAuthConfig();
+    return Boolean(g.clientId && g.spreadsheetId);
+  }
+
+  function setAuthError(msg) {
+    var el = document.getElementById("admin-auth-error");
+    if (!el) return;
+    if (!msg) {
+      el.hidden = true;
+      el.textContent = "";
+    } else {
+      el.hidden = false;
+      el.textContent = msg;
+    }
+  }
+
+  function setRefreshError(msg) {
+    var el = document.getElementById("admin-refresh-error");
+    if (!el) return;
+    if (!msg) {
+      el.hidden = true;
+      el.textContent = "";
+    } else {
+      el.hidden = false;
+      el.textContent = msg;
+    }
+  }
+
+  function reportAdminError(msg) {
+    if (state.adminData && state.adminSource === "sheets") {
+      setAuthError("");
+      setRefreshError(msg);
+    } else {
+      setRefreshError("");
+      setAuthError(msg);
+    }
+  }
+
+  function setSignInBusy(busy) {
+    state.signingIn = busy;
+    var btn = document.getElementById("btn-google-signin");
+    if (btn) {
+      btn.disabled = busy;
+      btn.textContent = busy ? "Connecting to Google Sheet…" : "Sign in with Google";
+    }
+  }
+
+  function setRefreshBusy(busy) {
+    var btn = document.getElementById("btn-admin-refresh");
+    if (btn) {
+      btn.disabled = busy;
+      btn.textContent = busy ? "Refreshing…" : "Refresh";
+    }
+  }
+
+  function clearAdminDashboardDom() {
+    var containerIds = [
+      "admin-status-text",
+      "admin-status-actions",
+      "admin-kpis",
+      "speaker-pipeline",
+      "agenda-bars",
+      "agenda-table",
+      "overdue-milestones",
+      "upcoming-milestones",
+      "admin-reg-chart",
+      "admin-reg-breakdown",
+      "sponsor-bars",
+      "budget-bars",
+      "tasks-table",
+      "risks-table",
+      "post-event"
+    ];
+    containerIds.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = "";
+    });
+    var textResets = {
+      "admin-event-name": "GRC Engineering Club Summit 2027",
+      "admin-event-sub": "",
+      "admin-days-to-event": "—",
+      "admin-date-caption": "",
+      "admin-reg-caption": ""
+    };
+    Object.keys(textResets).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = textResets[id];
+    });
+  }
+
+  function handleGoogleSignIn() {
+    var g = getGoogleAuthConfig();
+    if (!g.clientId || !g.spreadsheetId) {
+      setSignInBusy(false);
+      setRefreshBusy(false);
+      reportAdminError("Missing googleAuth.clientId or spreadsheetId in web-app/config.js.");
+      return;
+    }
+    if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+      setSignInBusy(false);
+      setRefreshBusy(false);
+      reportAdminError("Google Sign-In library has not loaded yet. Check your network or ad blocker and try again.");
+      return;
+    }
+
+    setAuthError("");
+    setRefreshError("");
+    setSignInBusy(true);
+    if (state.adminData && state.adminSource === "sheets") {
+      setRefreshBusy(true);
+    }
+
+    try {
+      if (!state.tokenClient || state.tokenClientId !== g.clientId) {
+        state.tokenClientId = g.clientId;
+        state.tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: g.clientId,
+          scope: SHEETS_READONLY_SCOPE,
+          callback: function (resp) {
+            if (!resp || resp.error) {
+              setSignInBusy(false);
+              setRefreshBusy(false);
+              var errText = resp ? (resp.error_description || resp.error) : "empty token response";
+              reportAdminError("Google sign-in failed: " + errText + ".");
+              return;
+            }
+            var oauth2 = window.google && window.google.accounts && window.google.accounts.oauth2;
+            if (oauth2 && typeof oauth2.hasGrantedAllScopes === "function" &&
+                !oauth2.hasGrantedAllScopes(resp, SHEETS_READONLY_SCOPE)) {
+              state.accessToken = null;
+              state.tokenExpiresAt = 0;
+              setSignInBusy(false);
+              setRefreshBusy(false);
+              reportAdminError(
+                'Google Sheets read-only permission was not granted. Sign in again and tick the "View your Google Spreadsheets" checkbox.'
+              );
+              return;
+            }
+            state.accessToken = resp.access_token;
+            state.tokenExpiresAt = Date.now() + Math.max(0, (Number(resp.expires_in) || 3600) - 60) * 1000;
+            fetchPrivateSheet(g.spreadsheetId, state.accessToken);
+          },
+          error_callback: function (err) {
+            setSignInBusy(false);
+            setRefreshBusy(false);
+            var detail = err && err.type ? err.type : "popup closed";
+            reportAdminError("Sign-in cancelled or blocked (" + detail + "). Allow pop-ups for this site and try again.");
+          }
+        });
+      }
+
+      state.tokenClient.requestAccessToken({ prompt: state.accessToken ? "" : "select_account" });
+    } catch (err) {
+      setSignInBusy(false);
+      setRefreshBusy(false);
+      reportAdminError("Could not start Google sign-in: " + (err && err.message ? err.message : String(err)) + ".");
+    }
+  }
+
+  function fetchPrivateSheet(spreadsheetId, token) {
+    var rangeParams = SHEETS_BATCH_RANGES.map(function (spec) {
+      return "ranges=" + encodeURIComponent(spec.range);
+    }).join("&");
+    var url = "https://sheets.googleapis.com/v4/spreadsheets/" +
+      encodeURIComponent(spreadsheetId) +
+      "/values:batchGet?" + rangeParams + "&valueRenderOption=FORMATTED_VALUE";
+
+    fetch(url, {
+      headers: {
+        Authorization: "Bearer " + token
+      }
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.json().catch(function () { return {}; }).then(function (body) {
+          var apiMsg = body && body.error && body.error.message ? body.error.message : res.statusText;
+          var err = new Error(apiMsg);
+          err.status = res.status;
+          throw err;
+        });
+      }
+      return res.json();
+    }).then(function (payload) {
+      var ranges = payload.valueRanges || [];
+      var data = {};
+      SHEETS_BATCH_RANGES.forEach(function (spec, idx) {
+        var values = (ranges[idx] && ranges[idx].values) || [];
+        data[spec.key] = cleanSheetRows(spec.key, matrixToObjects(values));
+      });
+      state.adminData = data;
+      state.adminSource = "sheets";
+      state.adminLoadedAt = new Date();
+      setSignInBusy(false);
+      setRefreshBusy(false);
+      setAuthError("");
+      setRefreshError("");
+      updateViewChrome();
+      renderAdmin(state.adminData);
+    }).catch(function (err) {
+      setSignInBusy(false);
+      setRefreshBusy(false);
+      if (err.status === 401) {
+        state.accessToken = null;
+        state.tokenExpiresAt = 0;
+        state.adminData = null;
+        state.adminLoadedAt = null;
+        clearAdminDashboardDom();
+        reportAdminError("Your Google session expired. Sign in again to reload the Sheet.");
+      } else if (err.status === 403) {
+        reportAdminError("Access denied (403). Confirm your Google account has access to the Sheet and that the Google Sheets API is enabled in Google Cloud Console.");
+      } else if (err.status === 404) {
+        reportAdminError("Spreadsheet not found (404). Check googleAuth.spreadsheetId in web-app/config.js.");
+      } else if (err.status === 400) {
+        reportAdminError("Range error (400): " + err.message + ". Confirm the Sheet tab names match the starter template.");
+      } else {
+        reportAdminError("Could not load the private Google Sheet: " + err.message);
+      }
+      updateViewChrome();
+    });
+  }
+
+  function handleRefreshPrivateSheet() {
+    var g = getGoogleAuthConfig();
+    if (!g.clientId || !g.spreadsheetId) return;
+    setRefreshError("");
+    setRefreshBusy(true);
+    if (!state.accessToken || Date.now() >= state.tokenExpiresAt) {
+      handleGoogleSignIn();
+      return;
+    }
+    fetchPrivateSheet(g.spreadsheetId, state.accessToken);
+  }
+
+  function handleSignOut() {
+    var tok = state.accessToken;
+    state.accessToken = null;
+    state.tokenExpiresAt = 0;
+    state.adminData = null;
+    state.adminLoadedAt = null;
+    state.adminSource = "example";
+    setSignInBusy(false);
+    setAuthError("");
+    setRefreshError("");
+    clearAdminDashboardDom();
+    if (tok && window.google && window.google.accounts && window.google.accounts.oauth2) {
+      try {
+        window.google.accounts.oauth2.revoke(tok, function () {});
+      } catch (_e) {
+        // Ignore revoke failures on offline or already-expired tokens.
+      }
+    }
+    updateViewChrome();
+  }
+
+  /* -----------------------------------------------------------------------
+     View routing (#public / #admin) & topbar / banner chrome
+     ----------------------------------------------------------------------- */
+
+  function resolveViewFromHash() {
+    var hash = (window.location.hash || "").toLowerCase();
+    return hash === "#admin" ? "admin" : "public";
+  }
+
+  function getCsvProvenance(keys) {
+    var anyLive = false;
+    var anyExample = false;
+    keys.forEach(function (k) {
+      if (state.liveTabs[k]) anyLive = true;
+      else anyExample = true;
+    });
+    return {
+      anyLive: anyLive,
+      anyExample: anyExample,
+      mode: anyLive && anyExample ? "mixed" : (anyLive ? "published" : "example")
+    };
+  }
+
+  function updateViewChrome() {
+    var isAdmin = state.activeView === "admin";
+    var navPublic = document.getElementById("nav-public");
+    var navAdmin = document.getElementById("nav-admin");
+    var viewPublic = document.getElementById("view-public");
+    var viewAdmin = document.getElementById("view-admin");
+    var authGate = document.getElementById("admin-auth-gate");
+    var adminDash = document.getElementById("admin-dashboard");
+    var exampleBanner = document.getElementById("example-banner");
+    var badge = document.getElementById("topbar-data-badge");
+    var sourceNote = document.getElementById("source-note");
+
+    navPublic.classList.toggle("is-active", !isAdmin);
+    navAdmin.classList.toggle("is-active", isAdmin);
+    if (isAdmin) {
+      navAdmin.setAttribute("aria-current", "page");
+      navPublic.removeAttribute("aria-current");
+    } else {
+      navPublic.setAttribute("aria-current", "page");
+      navAdmin.removeAttribute("aria-current");
+    }
+
+    viewPublic.hidden = isAdmin;
+    viewAdmin.hidden = !isAdmin;
+
+    var authConfigured = isGoogleAuthConfigured();
+    var adminAuthed = Boolean(state.adminData && state.adminSource === "sheets");
+    var prov = getCsvProvenance(isAdmin ? Object.keys(FALLBACK) : PUBLIC_KEYS);
+
+    if (isAdmin) {
+      if (authConfigured && !adminAuthed) {
+        authGate.hidden = false;
+        adminDash.hidden = true;
+      } else {
+        authGate.hidden = true;
+        adminDash.hidden = false;
+        if (!authConfigured && state.publicData) {
+          state.adminSource = prov.mode;
+          renderAdmin(state.publicData);
+        }
+      }
+    }
+
+    // Determine whether active view is displaying EXAMPLE DATA
+    var activeData = (isAdmin && adminAuthed) ? state.adminData : state.publicData;
+    var activeSettings = activeData ? settingMap(activeData.config) : {};
+    var dataLabel = String(activeSettings["Data label"] || "");
+    var isExampleData = true;
+    if (isAdmin && adminAuthed) {
+      isExampleData = /example/i.test(dataLabel);
+    } else if (isAdmin && authConfigured && !adminAuthed) {
+      isExampleData = false;
+    } else {
+      isExampleData = prov.anyExample || /example/i.test(dataLabel);
+    }
+
+    exampleBanner.hidden = !isExampleData;
+
+    badge.className = "tag";
+    if (isAdmin && adminAuthed) {
+      badge.textContent = isExampleData ? "Private Sheet · EXAMPLE" : "Private Sheet";
+    } else if (isAdmin && authConfigured && !adminAuthed) {
+      badge.textContent = "Sign-in required";
+    } else if (prov.mode === "mixed") {
+      badge.textContent = "Published + EXAMPLE";
+    } else if (prov.mode === "published") {
+      badge.textContent = isExampleData ? "Published CSV · EXAMPLE" : "Published CSV";
+    } else {
+      badge.textContent = "EXAMPLE DATA";
+    }
+
+    var eventTitle = activeSettings["Event name"] || "GRC Engineering Club Summit 2027";
+    document.title = eventTitle + " · " + (isAdmin ? "Admin view" : "Public view");
+
+    if (isAdmin && adminAuthed) {
+      sourceNote.innerHTML =
+        "Admin view loaded from your private Google Sheet via <code>values:batchGet</code> " +
+        "(<code>Registrations!A3:H5000</code> only: Attendee name and Email are never downloaded).";
+    } else if (isAdmin && authConfigured) {
+      sourceNote.innerHTML =
+        "Admin view is gated by Google Sign-In. Sign in with an account shared on the summit Google Sheet.";
+    } else if (prov.mode === "example") {
+      sourceNote.innerHTML =
+        "Showing bundled EXAMPLE DATA from <code>web-app/data/</code>. " +
+        "Configure <code>googleAuth</code> in <code>web-app/config.js</code> for private Admin sign-in, " +
+        "or non-sensitive aggregate <code>csvUrls</code> for Public view. Sources: " +
+        escapeHtml(state.publicSources.join(", ")) + ".";
+    } else if (prov.mode === "mixed") {
+      sourceNote.innerHTML =
+        "Showing a mix of published-to-web CSV URLs and bundled EXAMPLE DATA from <code>web-app/data/</code>. " +
+        "Recheck that published tabs contain no personal data. Sources: " +
+        escapeHtml(state.publicSources.join(", ")) + ".";
+    } else {
+      sourceNote.innerHTML =
+        "Loaded all active tabs from published-to-web URLs in <code>config.js</code>. " +
+        "Recheck that those tabs contain no personal data. Sources: " +
+        escapeHtml(state.publicSources.join(", ")) + ".";
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+     CSV bootstrap for Public view (and Admin EXAMPLE DATA fallback)
+     ----------------------------------------------------------------------- */
 
   function loadCsv(url) {
     return fetch(url).then(function (res) {
@@ -491,25 +1400,73 @@
     return { url: live || FALLBACK[key], live: Boolean(live) };
   }
 
+  function wireEvents() {
+    window.addEventListener("hashchange", function () {
+      state.activeView = resolveViewFromHash();
+      updateViewChrome();
+      window.scrollTo(0, 0);
+    });
+
+    document.getElementById("programme-filters").addEventListener("click", function (ev) {
+      var btn = ev.target.closest("button[data-day]");
+      if (!btn || !state.publicData) return;
+      state.selectedDay = btn.getAttribute("data-day") || "all";
+      renderPublicProgramme(state.publicData.agenda);
+    });
+
+    document.getElementById("btn-google-signin").addEventListener("click", handleGoogleSignIn);
+  }
+
   function boot() {
     var keys = Object.keys(FALLBACK);
-    var usedFallback = true;
+    var resolvedMap = {};
     var sources = [];
-    Promise.all(keys.map(function (key) {
+    state.liveTabs = {};
+    keys.forEach(function (key) {
       var resolved = resolveUrl(key);
-      if (resolved.live) usedFallback = false;
+      resolvedMap[key] = resolved;
+      state.liveTabs[key] = resolved.live;
       sources.push(key + (resolved.live ? " (published)" : " (example)"));
-      return loadCsv(resolved.url);
+    });
+    state.publicSources = sources;
+
+    state.activeView = resolveViewFromHash();
+    wireEvents();
+    updateViewChrome();
+
+    var loadBanner = document.getElementById("load-error-banner");
+    if (loadBanner) {
+      loadBanner.hidden = true;
+      loadBanner.innerHTML = "";
+    }
+
+    Promise.all(keys.map(function (key) {
+      return loadCsv(resolvedMap[key].url);
     })).then(function (tables) {
       var data = {};
       keys.forEach(function (key, i) { data[key] = tables[i]; });
-      render(data, usedFallback, sources);
+      state.publicData = data;
+      renderPublic(data);
+      updateViewChrome();
     }).catch(function (err) {
-      document.getElementById("kpis").innerHTML =
-        '<p class="privacy">Could not load the data. If you opened this file directly from disk, ' +
-        "run a local server from the <code>web-app</code> folder instead: " +
-        "<code>python3 -m http.server 8000</code>, then visit " +
-        "<code>http://localhost:8000</code>. (" + escapeHtml(err.message) + ")</p>";
+      var pubSub = document.getElementById("public-event-sub");
+      if (pubSub && pubSub.textContent === "Loading…") {
+        pubSub.textContent = "Could not load CSV data";
+      }
+      var adminSub = document.getElementById("admin-event-sub");
+      if (adminSub && adminSub.textContent === "Loading…") {
+        adminSub.textContent = "Could not load CSV data";
+      }
+      if (loadBanner) {
+        loadBanner.hidden = false;
+        loadBanner.innerHTML =
+          '<span class="status-dot is-danger" aria-hidden="true"></span>' +
+          '<span class="tag">Load error</span>' +
+          "<span>Could not load the data. If you opened this file directly from disk, run a local server from the <code>web-app</code> folder instead: " +
+          "<code>python3 -m http.server 8000</code>, then visit <code>http://localhost:8000</code>. (" +
+          escapeHtml(err.message) + ")</span>";
+      }
+      updateViewChrome();
     });
   }
 
