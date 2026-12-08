@@ -95,7 +95,7 @@ Write a fictional sample JSON payload I can use later, with @example.com emails 
 
 **What you should see.** Instructions to use Extensions → Apps Script, an explanation that `handleSpeakerFormSubmit` appends a Speakers row as Proposed, and that `doPost` appends a Registrations row. A sample JSON that uses only fictional fields. The shared secret belongs in Script Properties, and optionally in the header `X-Webhook-Secret`.
 
-**If it did not work.** If the script cannot find a tab, the Sheet tab names must match exactly (`Speakers`, `Registrations`, and so on). If `onFormSubmit` never fires, you need the *installable* trigger from `setupFormTrigger`, and the form must be sending responses to this spreadsheet. If `doPost` always says unauthorized, either the secret does not match or you set `WEBHOOK_SHARED_SECRET` and forgot to send it.
+**If it did not work.** If the script cannot find a tab, the Sheet tab names must match exactly (`Speakers`, `Registrations`, and so on). If `onFormSubmit` never fires, you need the *installable* trigger from `setupFormTrigger`, and the form must be sending responses to this spreadsheet. If `doPost` always says unauthorized, `WEBHOOK_SHARED_SECRET` is missing from Script Properties, does not match, or was not sent.
 
 ---
 

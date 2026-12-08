@@ -14,7 +14,7 @@ The exact event date is **not confirmed**. The workbook uses **15 March 2027 as 
 - **Never commit real attendee personal data.** Names, emails, employers, or anything that identifies a real registrant or speaker must not land in git, in `template/csv/`, or in `web-app/data/`. Example rows must stay clearly labelled `EXAMPLE DATA` and use `@example.com`.
 - **Do not “Publish to web” a sheet that contains real personal data.** Publishing makes it public. Only non-sensitive aggregates may be published. The optional web app is allowed to read published CSV URLs, and it warns about this in `web-app/config.js` and on the page.
 - **Do not invent the confirmed event date.** Keep it as an editable placeholder until Grace or Andre provide it.
-- **Do not contact Grace, post externally, or push to a remote unless a human has explicitly asked you to.** This kit is initialised as a local git repo with no remote.
+- **Do not contact Grace or post externally unless a human has explicitly asked you to.**
 
 ## Architecture
 
@@ -58,7 +58,7 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 
 ## Apps Script
 
-- `apps-script/Code.gs` — `handleSpeakerFormSubmit` (Google Form → Speakers) and `doPost` (generic registration webhook). Both are stubs with documented field maps.
+- `apps-script/Code.gs` — `handleSpeakerFormSubmit` (Google Form → Speakers) and `doPost` (generic registration webhook). Both are stubs with documented field maps. `doPost` rejects the request if `WEBHOOK_SHARED_SECRET` is unset.
 - `apps-script/WeeklySlackSummary.gs` — reads headline rows, posts to `SLACK_WEBHOOK_URL`. `DRY_RUN` defaults to true (anything other than the string `false` is a dry run). Run `dryRunWeeklySummary` before sending anything.
 - `apps-script/appsscript.json` — timezone `America/New_York`.
 - Keep column maps in `Code.gs` in sync with the template if you insert columns.
@@ -77,6 +77,7 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 - Small pull requests, one concern each. Use the PR template.
 - Do not force-push `main`.
 - Pull before you branch. Wait for review before merging unless the owner says otherwise.
+- PRs and pushes to `main` run `.github/workflows/ci.yml` (gitleaks, `scripts/validate.py`, example-email and empty-config gates, fail-closed webhook check). `pages.yml` deploys the web app only after that CI job succeeds.
 - More detail for Claude Code users is in `docs/USING_WITH_CLAUDE_CODE.md`.
 
 ## Style
