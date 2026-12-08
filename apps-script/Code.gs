@@ -12,8 +12,8 @@
  * 3. In Project Settings, add Script Properties — never put secrets in this file:
  *      SLACK_WEBHOOK_URL   (the incoming webhook, used by WeeklySlackSummary.gs)
  *      DRY_RUN             (default "true"; set to "false" only when you are ready)
- *      WEBHOOK_SHARED_SECRET (optional; if set, doPost requires the same value
- *                            in the header X-Webhook-Secret or the JSON field "secret")
+ *      WEBHOOK_SHARED_SECRET (required; doPost rejects the request if this is
+ *                            unset, or if X-Webhook-Secret / JSON "secret" does not match)
  * 4. Bind a Google Form to onFormSubmit (see setupFormTrigger below), or deploy
  *    doPost as a web app when you are ready to receive registration events.
  *
@@ -313,9 +313,7 @@ function parseJsonBody_(e) {
 function requireSharedSecret_(e) {
   var expected = PropertiesService.getScriptProperties().getProperty("WEBHOOK_SHARED_SECRET");
   if (!expected) {
-    // No secret configured: allowed for early testing, but logged.
-    Logger.log("WEBHOOK_SHARED_SECRET is not set. Set it before using this endpoint with real data.");
-    return;
+    throw new Error("Unauthorized: WEBHOOK_SHARED_SECRET is not configured.");
   }
   var headerSecret = "";
   if (e && e.headers) {
@@ -328,9 +326,23 @@ function requireSharedSecret_(e) {
     body = {};
   }
   var bodySecret = body && body.secret ? String(body.secret) : "";
-  if (headerSecret !== expected && bodySecret !== expected) {
+  if (!timingSafeEqual_(headerSecret, expected) && !timingSafeEqual_(bodySecret, expected)) {
     throw new Error("Unauthorized: missing or incorrect shared secret.");
   }
+}
+
+function timingSafeEqual_(left, right) {
+  var a = String(left == null ? "" : left);
+  var b = String(right == null ? "" : right);
+  var mismatch = a.length ^ b.length;
+  var n = a.length > b.length ? a.length : b.length;
+  var i;
+  for (i = 0; i < n; i++) {
+    var ca = i < a.length ? a.charCodeAt(i) : 0;
+    var cb = i < b.length ? b.charCodeAt(i) : 0;
+    mismatch |= ca ^ cb;
+  }
+  return mismatch === 0;
 }
 
 function pick_(flat, keys) {
