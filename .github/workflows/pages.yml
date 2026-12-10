@@ -32,6 +32,12 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Inject runtime config
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GOOGLE_SPREADSHEET_ID: ${{ vars.GOOGLE_SPREADSHEET_ID }}
+        run: |
+          node -e 'const fs=require("fs");const c=(process.env.GOOGLE_CLIENT_ID||"").trim(),s=(process.env.GOOGLE_SPREADSHEET_ID||"").trim();if(c&&s){const cfg={googleAuth:{clientId:c,spreadsheetId:s},csvUrls:{config:"",timeline:"",speakers:"",agenda:"",registrations:"",sponsors:"",budget:"",tasks:"",risks:"",postEvent:""}};fs.writeFileSync("web-app/config.js","window.SUMMIT_DASHBOARD_CONFIG = "+JSON.stringify(cfg,null,2)+";\n");console.log("Injected googleAuth into web-app/config.js");}'
       - name: Upload web-app artifact
         uses: actions/upload-pages-artifact@v3
         with:
