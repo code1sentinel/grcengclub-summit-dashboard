@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GRC Engineering Club Summit 2027 · dashboard</title>
+  <title>anti checkbox summit · GRC Engineering Club</title>
   <meta name="description" content="Public programme and private organiser dashboard for GRC Engineering Club Summit 2027.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="icon" href="logo.jpeg" type="image/jpeg">
   <link rel="stylesheet" href="styles.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="topbar-brand">
-        <span id="topbar-title">GRC Engineering Club</span>
-        <span class="tag">Summit 2027</span>
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="brand-logo" src="logo.jpeg" width="40" height="40" alt="GRC Engineering Club">
+        <div class="brand-text">
+          <span class="brand-name">GRC Engineering Club</span>
+          <span class="eyebrow" id="topbar-title">Summit dashboard</span>
+        </div>
       </div>
       <div class="topbar-controls">
         <nav class="view-switcher" aria-label="Dashboard view">
@@ -24,120 +25,112 @@
           <a href="#admin" id="nav-admin" class="view-tab">Admin view</a>
         </nav>
         <div class="topbar-session" id="topbar-session">
-          <span class="tag" id="topbar-data-badge">EXAMPLE DATA</span>
+          <span class="chip chip-example" id="topbar-data-badge">EXAMPLE DATA</span>
         </div>
       </div>
     </div>
   </header>
 
   <section class="notices" id="notices" aria-label="Data and privacy notices">
-    <div class="container notice-stack">
+    <div class="notice-stack">
       <div class="notice notice-error" id="load-error-banner" role="alert" hidden></div>
       <div class="notice" id="example-banner">
-        <span class="status-dot is-warn" aria-hidden="true"></span>
-        <span class="tag">EXAMPLE DATA</span>
+        <span class="chip chip-example">EXAMPLE DATA</span>
         <span>Fictional people, organisations and numbers. The event date is a placeholder, not the confirmed date.</span>
       </div>
       <div class="notice" id="privacy-notice">
-        <span class="tag">Privacy</span>
+        <span class="chip">Privacy</span>
         <span>Publishing a Google Sheet to the web makes it public. Only publish non-sensitive aggregates and never publish real attendee names, emails or other personal data.</span>
       </div>
     </div>
   </section>
 
-  <main>
+  <main class="page">
     <!-- =================================================================
          PUBLIC VIEW (#public): aggregates, Filled programme, confirmed
          speakers, confirmed sponsors, aggregate weekly registration trend
          ================================================================= -->
     <div id="view-public">
-      <section class="band">
-        <div class="container">
-          <div class="hero">
-            <div class="hero-copy">
-              <span class="meta">Public view · Summit overview</span>
-              <h1 class="hero-title" id="public-event-name">GRC Engineering Club Summit 2027</h1>
-              <p class="hero-sub" id="public-event-sub">Loading…</p>
-            </div>
-            <div class="hero-countdown">
-              <span class="meta">Days to event</span>
-              <strong class="hero-countdown-figure" id="public-days-to-event">—</strong>
-              <span class="meta" id="public-date-caption">placeholder date</span>
-            </div>
+      <section class="event-header">
+        <div class="lockup">
+          <h1 class="lockup-wordmark" id="public-event-name">
+            <svg class="lockup-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+              <path d="m15 9-6 6"></path>
+              <path d="m9 9 6 6"></path>
+            </svg>
+            <span class="lockup-anti">anti checkbox</span>
+            <span class="lockup-summit">summit</span>
+          </h1>
+          <div class="event-meta">
+            <span><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span id="public-event-date">Loading…</span></span>
+            <span><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span id="public-event-location"></span></span>
+            <span><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span id="public-event-tz"></span></span>
           </div>
-
-          <div class="section-block">
-            <div class="section-header section-header-tight">
-              <div>
-                <span class="meta">Aggregate totals</span>
-                <h2 class="section-title">Summit snapshot</h2>
-              </div>
-            </div>
-            <div class="kpis" id="public-kpis"></div>
+          <p class="visually-hidden" id="public-event-sub">Loading…</p>
+        </div>
+        <div class="event-actions">
+          <div class="event-countdown">
+            <div class="big-number" id="public-days-to-event">—</div>
+            <div class="muted" id="public-date-caption">days to event</div>
           </div>
         </div>
       </section>
 
-      <section class="band band-alt">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <span class="meta" id="public-programme-meta">Published programme · Filled sessions</span>
-              <h2 class="section-title">Programme</h2>
-              <p class="section-sub">Confirmed sessions currently published on the schedule. Tentative holds and open slots are excluded.</p>
-            </div>
-            <div class="filter-group" id="programme-filters" role="group" aria-label="Filter programme by day"></div>
-          </div>
-          <div class="card">
-            <div class="table-wrap" id="public-programme"></div>
-          </div>
-        </div>
-      </section>
+      <section class="kpi-strip" id="public-kpis" aria-label="Summit snapshot"></section>
 
-      <section class="band">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <span class="meta" id="public-speakers-meta">Confirmed speakers</span>
-              <h2 class="section-title">Speakers</h2>
-              <p class="section-sub">Speakers confirmed on the programme. Proposals under review and contact emails are never shown here.</p>
-            </div>
+      <details class="card fold" open>
+        <summary class="card-head">
+          <div>
+            <span class="muted" id="public-programme-meta">Published programme · Filled sessions</span>
+            <h2 class="section-title">Programme</h2>
           </div>
-          <div class="grid-3" id="public-speakers"></div>
-        </div>
-      </section>
+          <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p class="section-sub">Confirmed sessions currently published on the schedule. Tentative holds and open slots are excluded.</p>
+        <div class="filter-group" id="programme-filters" role="group" aria-label="Filter programme by day"></div>
+        <div class="table-wrap" id="public-programme"></div>
+      </details>
 
-      <section class="band band-alt">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <span class="meta" id="public-sponsors-meta">Confirmed sponsors</span>
-              <h2 class="section-title">Sponsors</h2>
-              <p class="section-sub">Organisations confirmed for the summit, grouped by sponsorship tier.</p>
-            </div>
+      <details class="card fold" open>
+        <summary class="card-head">
+          <div>
+            <span class="muted" id="public-speakers-meta">Confirmed speakers</span>
+            <h2 class="section-title">Speakers</h2>
           </div>
-          <div class="grid-4" id="public-sponsors"></div>
-        </div>
-      </section>
+          <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p class="section-sub">Speakers confirmed on the programme. Proposals under review and contact emails are never shown here.</p>
+        <div class="grid-3" id="public-speakers"></div>
+      </details>
 
-      <section class="band">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <span class="meta">Registrations · Aggregate weekly trend</span>
-              <h2 class="section-title">Registration pace</h2>
-              <p class="section-sub">Weekly aggregate counts from registered tickets only. No attendee names or emails are included.</p>
-            </div>
+      <details class="card fold">
+        <summary class="card-head">
+          <div>
+            <span class="muted" id="public-sponsors-meta">Confirmed sponsors</span>
+            <h2 class="section-title">Sponsors</h2>
           </div>
-          <div class="card">
-            <div class="chart-wrap" id="public-reg-chart"></div>
-            <div class="chart-summary">
-              <div id="public-reg-progress"></div>
-              <p class="meta chart-caption" id="public-reg-caption"></p>
-            </div>
+          <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p class="section-sub">Organisations confirmed for the summit, grouped by sponsorship tier.</p>
+        <div class="grid-4" id="public-sponsors"></div>
+      </details>
+
+      <details class="card fold">
+        <summary class="card-head">
+          <div>
+            <span class="muted">Registrations · Aggregate weekly trend</span>
+            <h2 class="section-title">Registration pace</h2>
           </div>
+          <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p class="section-sub">Weekly aggregate counts from registered tickets only. No attendee names or emails are included.</p>
+        <div class="chart-wrap" id="public-reg-chart"></div>
+        <div class="chart-summary" hidden>
+          <div id="public-reg-progress"></div>
+          <p class="muted chart-caption" id="public-reg-caption"></p>
         </div>
-      </section>
+      </details>
     </div>
 
     <!-- =================================================================
@@ -146,240 +139,215 @@
          with EXAMPLE DATA fallback when config.googleAuth is empty
          ================================================================= -->
     <div id="view-admin" hidden>
-      <section class="band" id="admin-auth-gate" hidden>
-        <div class="container">
-          <div class="auth-gate">
-            <div>
-              <span class="meta auth-gate-eyebrow">Admin view · Google Sign-In required</span>
-              <h1 class="auth-gate-title">Sign in to read the private Google Sheet</h1>
-            </div>
-            <p class="auth-gate-copy">
-              Admin view connects directly from your browser to the summit Google Sheet using Google Identity Services OAuth.
-            </p>
-            <ul class="auth-gate-list">
-              <li>
-                <span class="tag">Read-only</span>
-                <span>Requests only <code>spreadsheets.readonly</code> scope. Nothing is written back to the Sheet.</span>
-              </li>
-              <li>
-                <span class="tag">Sheet ACL</span>
-                <span>Access is enforced by Google Sheets sharing permissions. Keep the Sheet Restricted to organisers.</span>
-              </li>
-              <li>
-                <span class="tag">A3:H5000</span>
-                <span>Fetches <code>Registrations!A3:H5000</code> only, so Attendee name (col I) and Email (col J) are never downloaded.</span>
-              </li>
-              <li>
-                <span class="tag">Memory only</span>
-                <span>Your OAuth access token stays in page memory and clears when you sign out or close the tab.</span>
-              </li>
-            </ul>
-            <p class="auth-error" id="admin-auth-error" role="alert" hidden></p>
-            <div class="auth-gate-actions">
-              <button type="button" class="btn btn-primary" id="btn-google-signin">Sign in with Google</button>
-              <a href="#public" class="meta quiet-link">Back to Public view</a>
-            </div>
-          </div>
+      <section class="auth-gate" id="admin-auth-gate" hidden>
+        <div>
+          <span class="eyebrow">Admin view · Google Sign-In required</span>
+          <h1 class="auth-gate-title">Sign in to read the private Google Sheet</h1>
+        </div>
+        <p class="auth-gate-copy">
+          Admin view connects directly from your browser to the summit Google Sheet using Google Identity Services OAuth.
+        </p>
+        <ul class="auth-gate-list">
+          <li>
+            <span class="chip">Read-only</span>
+            <span>Requests only <code>spreadsheets.readonly</code> scope. Nothing is written back to the Sheet.</span>
+          </li>
+          <li>
+            <span class="chip">Sheet ACL</span>
+            <span>Access is enforced by Google Sheets sharing permissions. Keep the Sheet Restricted to organisers.</span>
+          </li>
+          <li>
+            <span class="chip">A3:H5000</span>
+            <span>Fetches <code>Registrations!A3:H5000</code> only, so Attendee name (col I) and Email (col J) are never downloaded.</span>
+          </li>
+          <li>
+            <span class="chip">Memory only</span>
+            <span>Your OAuth access token stays in page memory and clears when you sign out or close the tab.</span>
+          </li>
+        </ul>
+        <p class="auth-error" id="admin-auth-error" role="alert" hidden></p>
+        <div class="auth-gate-actions">
+          <button type="button" class="btn btn-primary" id="btn-google-signin">
+            <svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+            Sign in with Google
+          </button>
+          <a href="#public" class="quiet-link">Back to Public view</a>
         </div>
       </section>
 
       <div id="admin-dashboard" hidden>
-        <section class="band">
-          <div class="container">
-            <div class="admin-bar" id="admin-status-bar">
-              <div class="admin-bar-left" id="admin-status-text"></div>
-              <div class="admin-bar-right" id="admin-status-actions"></div>
-            </div>
-            <p class="auth-error admin-refresh-error" id="admin-refresh-error" role="alert" hidden></p>
+        <div class="admin-bar" id="admin-status-bar">
+          <div class="admin-bar-left" id="admin-status-text"></div>
+          <div class="admin-bar-right" id="admin-status-actions"></div>
+        </div>
+        <p class="auth-error admin-refresh-error" id="admin-refresh-error" role="alert" hidden></p>
 
-            <div class="hero">
-              <div class="hero-copy">
-                <span class="meta">Admin view · Organiser operations</span>
-                <h1 class="hero-title" id="admin-event-name">GRC Engineering Club Summit 2027</h1>
-                <p class="hero-sub" id="admin-event-sub">Loading…</p>
-              </div>
-              <div class="hero-countdown">
-                <span class="meta">Days to event</span>
-                <strong class="hero-countdown-figure" id="admin-days-to-event">—</strong>
-                <span class="meta" id="admin-date-caption">placeholder date</span>
-              </div>
+        <section class="event-header">
+          <div class="lockup">
+            <h1 class="lockup-wordmark" id="admin-event-name">
+              <svg class="lockup-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                <path d="m15 9-6 6"></path>
+                <path d="m9 9 6 6"></path>
+              </svg>
+              <span class="lockup-anti">anti checkbox</span>
+              <span class="lockup-summit">summit</span>
+            </h1>
+            <div class="event-meta">
+              <span><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span id="admin-event-date">Loading…</span></span>
+              <span><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span id="admin-event-location"></span></span>
+              <span><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span id="admin-event-tz"></span></span>
             </div>
-
-            <div class="section-block">
-              <div class="section-header section-header-tight">
-                <div>
-                  <span class="meta">Driven by Config B14:B18</span>
-                  <h2 class="section-title">Headline numbers</h2>
-                  <p class="section-sub">Edit Headline KPI IDs on the Config tab (or in <code>data/Config.csv</code>) to choose which 3 to 5 metrics appear here.</p>
-                </div>
-              </div>
-              <div class="kpis" id="admin-kpis"></div>
+            <p class="visually-hidden" id="admin-event-sub">Loading…</p>
+          </div>
+          <div class="event-actions">
+            <div class="event-countdown">
+              <div class="big-number" id="admin-days-to-event">—</div>
+              <div class="muted" id="admin-date-caption">days to event</div>
             </div>
           </div>
         </section>
 
-        <section class="band band-alt">
-          <div class="container">
-            <div class="grid-2">
-              <article class="card">
-                <div class="card-header">
-                  <h2 class="card-title">Speaker pipeline</h2>
-                  <span class="tag">Speakers</span>
-                </div>
-                <div id="speaker-pipeline"></div>
-              </article>
-              <article class="card">
-                <div class="card-header">
-                  <h2 class="card-title">Agenda slots</h2>
-                  <span class="tag">Agenda</span>
-                </div>
-                <div id="agenda-bars"></div>
-              </article>
-            </div>
-          </div>
+        <section class="kpi-strip" id="admin-kpis" aria-label="Headline numbers"></section>
+
+        <section class="grid-2">
+          <details class="card fold" open>
+            <summary class="card-head">
+              <h2>Speaker pipeline</h2>
+              <span class="muted">Speakers</span>
+              <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div id="speaker-pipeline"></div>
+          </details>
+          <details class="card fold" open>
+            <summary class="card-head">
+              <h2>Agenda slots</h2>
+              <span class="muted">Agenda</span>
+              <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div id="agenda-bars"></div>
+          </details>
         </section>
 
-        <section class="band">
-          <div class="container">
-            <div class="section-header">
+        <details class="card fold">
+          <summary class="card-head">
+            <div>
+              <span class="muted">Agenda gaps</span>
+              <h2 class="section-title">Unfilled and tentative slots</h2>
+            </div>
+            <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="table-wrap" id="agenda-table"></div>
+        </details>
+
+        <section class="grid-2">
+          <details class="card fold">
+            <summary class="card-head">
               <div>
-                <span class="meta">Agenda gaps</span>
-                <h2 class="section-title">Unfilled and tentative slots</h2>
+                <span class="muted">Timeline · Action needed</span>
+                <h2 class="section-title">Overdue milestones</h2>
               </div>
-            </div>
-            <div class="card">
-              <div class="table-wrap" id="agenda-table"></div>
-            </div>
-          </div>
+              <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="table-wrap" id="overdue-milestones"></div>
+          </details>
+          <details class="card fold">
+            <summary class="card-head">
+              <div>
+                <span class="muted">Timeline · Next 30 days</span>
+                <h2 class="section-title">Upcoming milestones</h2>
+              </div>
+              <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="table-wrap" id="upcoming-milestones"></div>
+          </details>
         </section>
 
-        <section class="band band-alt">
-          <div class="container">
-            <div class="grid-2">
-              <div>
-                <div class="section-header section-header-tight">
-                  <div>
-                    <span class="meta">Timeline · Action needed</span>
-                    <h2 class="section-title">Overdue milestones</h2>
-                  </div>
-                </div>
-                <div class="card">
-                  <div class="table-wrap" id="overdue-milestones"></div>
-                </div>
-              </div>
-              <div>
-                <div class="section-header section-header-tight">
-                  <div>
-                    <span class="meta">Timeline · Next 30 days</span>
-                    <h2 class="section-title">Upcoming milestones</h2>
-                  </div>
-                </div>
-                <div class="card">
-                  <div class="table-wrap" id="upcoming-milestones"></div>
-                </div>
-              </div>
+        <details class="card fold">
+          <summary class="card-head">
+            <div>
+              <span class="muted">Registrations · Columns A3:H5000 only (no attendee names or emails)</span>
+              <h2 class="section-title">Registrations</h2>
             </div>
+            <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="grid-2">
+            <article>
+              <div class="card-header">
+                <h3 class="card-title">Weekly trend</h3>
+              </div>
+              <div class="chart-wrap" id="admin-reg-chart"></div>
+              <p class="card-note" id="admin-reg-caption"></p>
+            </article>
+            <article>
+              <div class="card-header">
+                <h3 class="card-title">Ticket types</h3>
+                <span class="muted">Col C</span>
+              </div>
+              <div id="admin-reg-breakdown"></div>
+            </article>
           </div>
+        </details>
+
+        <section class="grid-2">
+          <details class="card fold">
+            <summary class="card-head">
+              <h2>Sponsors</h2>
+              <span class="muted">Sponsors</span>
+              <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div id="sponsor-bars"></div>
+          </details>
+          <details class="card fold">
+            <summary class="card-head">
+              <h2>Budget</h2>
+              <span class="muted">Budget A6:H50</span>
+              <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div id="budget-bars"></div>
+          </details>
         </section>
 
-        <section class="band">
-          <div class="container">
-            <div class="section-header">
+        <section class="grid-2">
+          <details class="card fold">
+            <summary class="card-head">
               <div>
-                <span class="meta">Registrations · Columns A3:H5000 only (no attendee names or emails)</span>
-                <h2 class="section-title">Registrations</h2>
+                <span class="muted">Tasks J6:R60</span>
+                <h2 class="section-title">Open tasks</h2>
               </div>
-            </div>
-            <div class="grid-2">
-              <article class="card">
-                <div class="card-header">
-                  <h3 class="card-title">Weekly trend</h3>
-                  <span class="tag">Registrations</span>
-                </div>
-                <div class="chart-wrap" id="admin-reg-chart"></div>
-                <p class="card-note" id="admin-reg-caption"></p>
-              </article>
-              <article class="card">
-                <div class="card-header">
-                  <h3 class="card-title">Ticket types</h3>
-                  <span class="tag">Col C</span>
-                </div>
-                <div id="admin-reg-breakdown"></div>
-              </article>
-            </div>
-          </div>
+              <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="table-wrap" id="tasks-table"></div>
+          </details>
+          <details class="card fold">
+            <summary class="card-head">
+              <div>
+                <span class="muted">Risks S6:Y40</span>
+                <h2 class="section-title">Open risks</h2>
+              </div>
+              <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="table-wrap" id="risks-table"></div>
+          </details>
         </section>
 
-        <section class="band band-alt">
-          <div class="container">
-            <div class="grid-2">
-              <article class="card">
-                <div class="card-header">
-                  <h2 class="card-title">Sponsors</h2>
-                  <span class="tag">Sponsors</span>
-                </div>
-                <div id="sponsor-bars"></div>
-              </article>
-              <article class="card">
-                <div class="card-header">
-                  <h2 class="card-title">Budget</h2>
-                  <span class="tag">Budget A6:H50</span>
-                </div>
-                <div id="budget-bars"></div>
-              </article>
+        <details class="card fold">
+          <summary class="card-head">
+            <div>
+              <span class="muted">Post-event</span>
+              <h2 class="section-title">Post-event wrap-up</h2>
             </div>
-          </div>
-        </section>
-
-        <section class="band">
-          <div class="container">
-            <div class="grid-2">
-              <div>
-                <div class="section-header section-header-tight">
-                  <div>
-                    <span class="meta">Tasks J6:R60</span>
-                    <h2 class="section-title">Open tasks</h2>
-                  </div>
-                </div>
-                <div class="card">
-                  <div class="table-wrap" id="tasks-table"></div>
-                </div>
-              </div>
-              <div>
-                <div class="section-header section-header-tight">
-                  <div>
-                    <span class="meta">Risks S6:Y40</span>
-                    <h2 class="section-title">Open risks</h2>
-                  </div>
-                </div>
-                <div class="card">
-                  <div class="table-wrap" id="risks-table"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="band band-alt">
-          <div class="container">
-            <div class="section-header">
-              <div>
-                <span class="meta">Post-event</span>
-                <h2 class="section-title">Post-event wrap-up</h2>
-              </div>
-            </div>
-            <div class="card" id="post-event"></div>
-          </div>
-        </section>
+            <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div id="post-event"></div>
+        </details>
       </div>
     </div>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <p class="footer-source" id="source-note"></p>
-      <p class="footer-note">Starter kit for the GRC Engineering Club Summit 2027. Optional web view; the Google Sheet is the source of truth.</p>
-    </div>
+    <p class="footer-source" id="source-note"></p>
+    <p class="footer-note">All people, organisations and figures are fictional EXAMPLE DATA. The event date is a placeholder until confirmed. Optional web view; the Google Sheet is the source of truth.</p>
   </footer>
 
   <script src="config.js"></script>
