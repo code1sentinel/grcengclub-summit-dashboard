@@ -3,15 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GRC Engineering Club Summit 2027 · Organiser dashboard</title>
-  <link rel="icon" href="data:," />
+  <title>anti checkbox summit · GRC Engineering Club</title>
+  <link rel="icon" href="/logo.jpeg" type="image/jpeg" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-name">GRC Engineering <span class="accent">Club</span></span>
-      <span class="eyebrow">Summit 2027 · Organiser dashboard</span>
+      <img class="brand-logo" src="/logo.jpeg" width="40" height="40" alt="GRC Engineering Club" />
+      <div class="brand-text">
+        <span class="brand-name">GRC Engineering <span class="accent">Club</span></span>
+        <span class="eyebrow">Organiser dashboard</span>
+      </div>
     </div>
     <div class="topbar-right">
       <span class="chip chip-example">Example data</span>
@@ -20,55 +23,63 @@
   </header>
 
   <main class="page">
-    <section class="card event-header">
-      <div class="event-main">
-        <div class="icon-well"><i data-lucide="calendar-days"></i></div>
-        <div>
-          <div class="eyebrow">GRC Engineering Club Summit</div>
-          <h1 id="event-name">Loading…</h1>
-          <div class="event-meta">
-            <span><i data-lucide="calendar"></i><span id="event-date"></span></span>
-            <span><i data-lucide="map-pin"></i><span id="event-location"></span></span>
-            <span><i data-lucide="globe"></i><span id="event-tz"></span></span>
-          </div>
+    <section class="event-header" aria-labelledby="event-name">
+      <div class="lockup">
+        <p class="lockup-mark">anti checkbox</p>
+        <h1 class="lockup-summit" id="event-name">summit</h1>
+        <div class="event-meta">
+          <span><i data-lucide="calendar"></i><span id="event-date"></span></span>
+          <span><i data-lucide="map-pin"></i><span id="event-location"></span></span>
+          <span><i data-lucide="globe"></i><span id="event-tz"></span></span>
         </div>
       </div>
-      <div class="event-countdown">
-        <div class="big-number" id="days-to-event">–</div>
-        <div class="muted">days to event</div>
-        <button class="btn btn-primary" id="add-registration"><i data-lucide="user-plus"></i>Add example registration</button>
+      <div class="event-actions">
+        <div class="event-countdown">
+          <div class="big-number" id="days-to-event">–</div>
+          <div class="muted">days to event</div>
+        </div>
+        <button class="btn btn-primary" id="add-registration" type="button"><i data-lucide="user-plus"></i>Add example registration</button>
       </div>
     </section>
 
     <section class="kpi-strip" id="kpi-strip" aria-label="Headline numbers"></section>
 
-    <section class="grid-2">
-      <article class="card">
-        <div class="card-head"><h2>Registration capacity</h2><span class="muted" id="cap-total"></span></div>
-        <ul class="legend" id="cap-legend"></ul>
-        <div class="stack-bar" id="cap-bar"></div>
-      </article>
-      <article class="card">
-        <div class="card-head"><h2>Agenda slots</h2><span class="muted" id="agenda-total"></span></div>
-        <ul class="legend" id="agenda-legend"></ul>
-        <div class="stack-bar" id="agenda-bar"></div>
-      </article>
+    <section class="card overview" aria-labelledby="overview-heading">
+      <div class="card-head">
+        <h2 id="overview-heading">Registrations Over Time</h2>
+        <div class="segmented" role="group" aria-label="Registration period">
+          <button type="button" class="seg" data-period="7d" aria-pressed="false">7d</button>
+          <button type="button" class="seg" data-period="30d" aria-pressed="false">30d</button>
+          <button type="button" class="seg active" data-period="all" aria-pressed="true">All</button>
+        </div>
+      </div>
+      <div class="stat-strip" id="overview-stats" aria-label="Registration summary"></div>
+      <div class="overview-body">
+        <div class="chart-wrap">
+          <div class="chart" id="reg-chart"></div>
+          <p class="muted chart-caption" id="chart-caption"></p>
+        </div>
+        <aside class="live-panel" id="live-panel" aria-label="Realtime registrations"></aside>
+      </div>
     </section>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Registrations over time</h2>
-        <span class="muted" id="chart-caption"></span>
-      </div>
-      <div class="chart" id="reg-chart"></div>
+    <section class="grid-2">
+      <article class="card">
+        <div class="card-head"><h2>Registration Capacity</h2><span class="muted" id="cap-total"></span></div>
+        <div class="breakdown" id="cap-rows"></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>Agenda Slots</h2><span class="muted" id="agenda-total"></span></div>
+        <div class="breakdown" id="agenda-rows"></div>
+      </article>
     </section>
 
     <section class="card">
       <div class="card-head">
         <h2>Pipelines</h2>
-        <div class="tabs" role="tablist">
-          <button class="tab active" data-board="speakers" role="tab">Speakers</button>
-          <button class="tab" data-board="sponsors" role="tab">Sponsors</button>
+        <div class="tabs" role="tablist" aria-label="Pipeline board">
+          <button class="tab active" data-board="speakers" role="tab" aria-selected="true" type="button">Speakers</button>
+          <button class="tab" data-board="sponsors" role="tab" aria-selected="false" type="button">Sponsors</button>
         </div>
       </div>
       <div class="kanban" id="kanban"></div>
@@ -76,13 +87,13 @@
 
     <section class="grid-2">
       <article class="card">
-        <div class="card-head"><h2>Post-event feedback</h2><span class="chip">Simulated</span></div>
+        <div class="card-head"><h2>Post-Event Feedback</h2><span class="chip">Simulated</span></div>
         <div class="feedback-top" id="feedback-top"></div>
-        <div class="bars" id="feedback-bars"></div>
+        <div class="table-list" id="feedback-bars"></div>
       </article>
       <article class="card">
-        <div class="card-head"><h2>Budget by category</h2><span class="muted" id="budget-total"></span></div>
-        <div class="bars" id="budget-bars"></div>
+        <div class="card-head"><h2>Budget by Category</h2><span class="muted" id="budget-total"></span></div>
+        <div class="table-list" id="budget-bars"></div>
         <div class="ops" id="ops"></div>
       </article>
     </section>

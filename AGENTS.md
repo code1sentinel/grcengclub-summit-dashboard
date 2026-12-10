@@ -96,7 +96,7 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 ## Style
 
 - Write for a learner: short sentences, copy-paste prompts, “what you should see”, and a common fix.
-- The summit is a GRC Engineering Club event. The Node app uses the Club brand tokens in `docs/DESIGN.md`. Don't invent other colours. The Club logo and brand-mark files are trademarks and aren't in this repo; ask Andre before adding them.
+- The summit is a GRC Engineering Club event. The Node app uses the Club brand tokens in `docs/DESIGN.md`. Don't invent other colours. The Club logo lives at `app/client/public/logo.jpeg` (nav + favicon); do not hotlink it. The neon brand mark is cover-only and is not repeated on the dashboard.
 - Fictional people only, and obviously so (`@example.com`).
 - British or American spelling is fine; be consistent within a file. The existing kit uses a mix that leans British in the docs (“organisation”, “programme”) and US date order in ISO (`YYYY-MM-DD`).
 
