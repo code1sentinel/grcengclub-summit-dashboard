@@ -37,9 +37,17 @@
 
   var PUBLIC_KEYS = ["config", "speakers", "agenda", "registrations", "sponsors"];
 
+  var MOBILE_MQ = "(max-width: 760px)";
+  var MOBILE_PROG_CAP = 5;
+  var MOBILE_CHIP_CAP = 4;
+
   var state = {
     activeView: "public",
     selectedDay: "all",
+    dayChosen: false,
+    expandProgramme: false,
+    expandSpeakers: false,
+    expandSponsors: false,
     publicData: null,
     liveTabs: {},
     publicSources: [],
@@ -204,6 +212,58 @@
   function formatTime(date) {
     if (!date) return "";
     return date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function formatEventDate(placeholder) {
+    var d = parseDate(placeholder);
+    if (!d) return placeholder ? String(placeholder) + " (placeholder date)" : "Date to be confirmed";
+    var formatted = d.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
+    return formatted + " (placeholder date)";
+  }
+
+  function formatTz(tz) {
+    var s = String(tz || "");
+    return s.replace("America/New_York", "US Eastern") || s;
+  }
+
+  function isMobile() {
+    return window.matchMedia(MOBILE_MQ).matches;
+  }
+
+  function lucideSvg(name) {
+    var paths = {
+      "log-in": '<path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>'
+    };
+    return '<svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (paths[name] || "") + "</svg>";
+  }
+
+  function fillEventMeta(prefix, settings) {
+    var placeholder = settings["Event date (placeholder)"] || "";
+    var location = settings.Location || "To be confirmed";
+    var tz = formatTz(settings["Time zone"] || "");
+    var dateEl = document.getElementById(prefix + "-event-date");
+    var locEl = document.getElementById(prefix + "-event-location");
+    var tzEl = document.getElementById(prefix + "-event-tz");
+    var subEl = document.getElementById(prefix + "-event-sub");
+    if (dateEl) dateEl.textContent = formatEventDate(placeholder);
+    if (locEl) locEl.textContent = location;
+    if (tzEl) tzEl.textContent = tz;
+    if (subEl) {
+      subEl.textContent = [settings["Event name"] || "GRC Engineering Club Summit 2027", formatEventDate(placeholder), location, tz]
+        .filter(Boolean).join(" · ");
+    }
+  }
+
+  function statCard(opts) {
+    var cls = "card kpi" + (opts.attention ? " is-attention" : "");
+    var sub = opts.sub ? " <small>" + escapeHtml(opts.sub) + "</small>" : "";
+    var foot = opts.foot ? '<div class="delta">' + escapeHtml(opts.foot) + "</div>" : "";
+    return '<article class="' + cls + '">' +
+      '<div class="kpi-value">' + escapeHtml(String(opts.value)) + sub + "</div>" +
+      '<div class="kpi-label">' + escapeHtml(opts.label) + "</div>" +
+      foot +
+      "</article>";
   }
 
   /* -----------------------------------------------------------------------
@@ -402,13 +462,6 @@
     return '<span class="status-cell"><span class="status-dot ' + statusDotClass(s) + '" aria-hidden="true"></span><span>' + escapeHtml(s) + "</span></span>";
   }
 
-  function kpiDot(id, value) {
-    if (id === "milestones_overdue" || id === "tasks_overdue" || id === "agenda_slots_unfilled" || id === "risks_open") {
-      return '<span class="status-dot ' + (Number(value) > 0 ? "is-danger" : "is-ok") + '" aria-hidden="true"></span>';
-    }
-    return "";
-  }
-
   function barList(items, max) {
     var safeMax = max && max > 0 ? max : 1;
     return '<div class="bar-list">' + items.map(function (it) {
@@ -418,6 +471,20 @@
         '<div class="bar-label" title="' + escapeHtml(it.label) + '">' + escapeHtml(it.label) + "</div>" +
         '<div class="bar-track"><div class="bar-fill' + fillCls + '" style="width:' + pct + '%"></div></div>' +
         '<div class="bar-value">' + escapeHtml(String(it.display != null ? it.display : it.value)) + "</div>" +
+        "</div>";
+    }).join("") + "</div>";
+  }
+
+  function budgetBars(items, max) {
+    var safeMax = max && max > 0 ? max : 1;
+    return '<div class="budget-list">' + items.map(function (it) {
+      var pct = it.value > 0 ? Math.max(2, Math.min(100, Math.round((it.value / safeMax) * 100))) : 0;
+      var fillCls = it.primary ? " is-primary" : (it.danger ? " is-alert" : "");
+      return '<div class="budget-row" title="' + escapeHtml(it.label) + '">' +
+        '<div class="budget-meta"><span class="label">' + escapeHtml(it.label) +
+        '</span><span class="value">' + escapeHtml(String(it.display != null ? it.display : it.value)) +
+        "</span></div>" +
+        '<div class="track"><span class="' + fillCls + '" style="width:' + pct + '%"></span></div>' +
         "</div>";
     }).join("") + "</div>";
   }
@@ -453,67 +520,76 @@
     return weeks;
   }
 
-  function trendChart(registrations) {
+  function trendChart(registrations, target) {
     var weeks = weeklyBuckets(registrations);
     if (!weeks.length) return '<p class="empty-state">No registration dates to chart.</p>';
 
-    var max = weeks.reduce(function (m, w) { return Math.max(m, w.value); }, 1);
-    var w = 640;
+    var running = 0;
+    var series = weeks.map(function (wk) {
+      running += wk.value;
+      return { label: wk.label, count: wk.value, cumulative: running };
+    });
+    var dataMax = series[series.length - 1].cumulative;
+    var showTarget = target && target > 0;
+    var max = Math.max(dataMax, showTarget ? target : 0, 1);
+    var w = 1000;
     var h = 180;
-    var padLeft = 36;
-    var padRight = 20;
+    var padLeft = 48;
+    var padRight = showTarget ? 88 : 20;
     var padTop = 16;
     var padBottom = 28;
     var plotW = w - padLeft - padRight;
     var plotH = h - padTop - padBottom;
-    var step = plotW / Math.max(weeks.length, 1);
-    var barW = Math.max(4, Math.min(18, Math.floor(step * 0.35)));
+    var step = plotW / Math.max(series.length, 1);
 
-    var points = weeks.map(function (wk, i) {
+    function yPos(v) {
+      return padTop + plotH - (v / max) * plotH;
+    }
+
+    var points = series.map(function (wk, i) {
       var x = padLeft + step * i + step / 2;
-      var y = padTop + plotH - (wk.value / max) * plotH;
-      return { x: x, y: y, v: wk.value, l: wk.label };
+      return { x: x, y: yPos(wk.cumulative), v: wk.cumulative, c: wk.count, l: wk.label };
     });
 
-    // Horizontal hairline gridlines (0, mid, max)
-    var midVal = Math.round(max / 2);
-    var yLines = [
-      { y: padTop, label: String(max) },
-      { y: padTop + plotH / 2, label: String(midVal) },
-      { y: padTop + plotH, label: "0" }
-    ];
-    var grid = yLines.map(function (g) {
-      return '<line class="chart-grid-line" x1="' + padLeft + '" y1="' + g.y + '" x2="' + (w - padRight) + '" y2="' + g.y + '"></line>' +
-        '<text class="chart-axis-label" x="' + (padLeft - 8) + '" y="' + (g.y + 4) + '" text-anchor="end">' + escapeHtml(g.label) + "</text>";
+    var ticks = [0, 0.5, 1].map(function (f) { return Math.round(max * f); });
+    var grid = ticks.map(function (val) {
+      var y = yPos(val);
+      return '<line class="chart-grid-line" x1="' + padLeft + '" y1="' + y + '" x2="' + (w - padRight) + '" y2="' + y + '"></line>' +
+        '<text class="chart-axis-label" x="' + (padLeft - 8) + '" y="' + (y + 4) + '" text-anchor="end">' + escapeHtml(String(val)) + "</text>";
     }).join("");
 
-    // Subtle raised bars behind the orange trend line
-    var bars = points.map(function (p) {
-      var bh = Math.max(2, padTop + plotH - p.y);
-      return '<rect class="chart-bar" x="' + (p.x - barW / 2) + '" y="' + p.y + '" width="' + barW + '" height="' + bh + '" rx="2">' +
-        "<title>Week of " + escapeHtml(p.l) + ": " + p.v + " registered</title></rect>";
-    }).join("");
-
-    var polyline = '<polyline class="chart-line" points="' +
-      points.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ") +
-      '"></polyline>';
-
-    var dots = points.map(function (p) {
-      return '<circle class="chart-dot" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3">' +
-        "<title>Week of " + escapeHtml(p.l) + ": " + p.v + " registered</title></circle>";
-    }).join("");
+    var line = points.map(function (p, i) {
+      return (i ? "L" : "M") + p.x.toFixed(1) + "," + p.y.toFixed(1);
+    }).join(" ");
+    var area = line + " L" + points[points.length - 1].x.toFixed(1) + "," + (padTop + plotH) +
+      " L" + points[0].x.toFixed(1) + "," + (padTop + plotH) + " Z";
 
     var labelIndices = [0];
     if (points.length > 2) labelIndices.push(Math.floor((points.length - 1) / 2));
     if (points.length > 1) labelIndices.push(points.length - 1);
-
     var xLabels = labelIndices.map(function (idx) {
       var p = points[idx];
-      return '<text class="chart-axis-label" x="' + p.x.toFixed(1) + '" y="' + (h - 6) + '" text-anchor="middle">' + escapeHtml(p.l.slice(5)) + "</text>";
+      return '<text class="chart-axis-label" x="' + p.x.toFixed(1) + '" y="' + (h - 6) + '" text-anchor="middle">' +
+        escapeHtml(p.l.slice(5)) + "</text>";
     }).join("");
 
-    return '<svg class="chart" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Aggregate registrations by week">' +
-      grid + bars + polyline + dots + xLabels + "</svg>";
+    var targetEl = "";
+    if (showTarget) {
+      var ty = yPos(target);
+      targetEl = '<line class="chart-target" x1="' + padLeft + '" x2="' + (w - padRight) + '" y1="' + ty + '" y2="' + ty + '"></line>' +
+        '<text class="chart-target-label" x="' + (w - padRight + 8) + '" y="' + (ty + 4) + '">Target ' + escapeHtml(String(target)) + "</text>";
+    }
+
+    trendChart._seq = (trendChart._seq || 0) + 1;
+    var fillId = "reg-fill-" + trendChart._seq;
+    return '<svg class="chart" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cumulative registrations vs target">' +
+      '<defs><linearGradient id="' + fillId + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#E8650A" stop-opacity=".45"/>' +
+      '<stop offset="1" stop-color="#E8650A" stop-opacity="0"/></linearGradient></defs>' +
+      grid + xLabels + targetEl +
+      '<path d="' + area + '" fill="url(#' + fillId + ')"></path>' +
+      '<path class="chart-line" d="' + line + '"></path>' +
+      "</svg>";
   }
 
   /* -----------------------------------------------------------------------
@@ -532,8 +608,9 @@
       if (dl && days.indexOf(dl) === -1) days.push(dl);
     });
 
-    // Reset selectedDay if it no longer exists
-    if (state.selectedDay !== "all" && days.indexOf(state.selectedDay) === -1) {
+    if (!state.dayChosen) {
+      state.selectedDay = (isMobile() && days.length) ? days[0] : "all";
+    } else if (state.selectedDay !== "all" && days.indexOf(state.selectedDay) === -1) {
       state.selectedDay = "all";
     }
 
@@ -577,7 +654,7 @@
       return;
     }
 
-    tableRoot.innerHTML =
+    var desktopTable =
       "<table><thead><tr>" +
       "<th>Slot</th>" +
       (state.selectedDay === "all" ? "<th>Day</th>" : "") +
@@ -604,23 +681,36 @@
           "</tr>";
       }).join("") +
       "</tbody></table>";
+
+    var mobileRows = state.expandProgramme ? visible : visible.slice(0, MOBILE_PROG_CAP);
+    var mobileExtra = visible.length - mobileRows.length;
+    var mobileList = mobileRows.map(function (a) {
+      var sub = [a["Speaker name"], a.Room].filter(Boolean).join(" · ") || a["Session type"] || "";
+      return '<article class="prog-row">' +
+        '<div class="prog-time">' + escapeHtml(a.Start) + "–" + escapeHtml(a.End) + "</div>" +
+        "<div>" +
+        '<div class="prog-title">' + escapeHtml(a["Session title"]) + "</div>" +
+        (sub ? '<div class="prog-sub">' + escapeHtml(sub) + "</div>" : "") +
+        "</div></article>";
+    }).join("");
+    if (mobileExtra > 0) {
+      mobileList += '<button type="button" class="show-more" data-show-all="programme">Show all · +' +
+        mobileExtra + " more</button>";
+    }
+
+    tableRoot.innerHTML =
+      '<div class="prog-desktop">' + desktopTable + "</div>" +
+      '<div class="prog-mobile">' + mobileList + "</div>";
   }
 
   function renderPublic(data) {
     var settings = settingMap(data.config);
     var k = computeKpis(data, settings);
-    var name = settings["Event name"] || "GRC Engineering Club Summit 2027";
-    var month = settings["Event month"] || "";
-    var tz = settings["Time zone"] || "";
-    var placeholder = settings["Event date (placeholder)"] || "";
 
-    document.getElementById("public-event-name").textContent = name;
-    document.getElementById("public-event-sub").textContent =
-      [month, placeholder ? "Placeholder date " + placeholder : "", tz].filter(Boolean).join(" · ");
+    fillEventMeta("public", settings);
     document.getElementById("public-days-to-event").textContent =
       k.catalog.days_to_event === "" ? "—" : formatValue(k.catalog.days_to_event, "count");
-    document.getElementById("public-date-caption").textContent =
-      placeholder ? "to " + placeholder + " (placeholder)" : "date to be confirmed";
+    document.getElementById("public-date-caption").textContent = "days to event";
 
     // Tier summary for public sponsors KPI (no dollar amounts)
     var committedSponsors = (data.sponsors || []).filter(function (s) {
@@ -639,46 +729,33 @@
       return tierCounts[t] + " " + t;
     }).join(" · ");
 
-    var publicCards = [
-      {
-        id: "registrations_total",
+    var unfilled = k.catalog.agenda_slots_unfilled;
+    document.getElementById("public-kpis").innerHTML = [
+      statCard({
         label: "Registrations",
         value: formatValue(k.catalog.registrations_total, "count"),
-        note: k.catalog.registrations_target
-          ? formatValue(k.catalog.registrations_vs_target, "ratio") + " of " + formatValue(k.catalog.registrations_target, "count") + " target"
-          : "Aggregate registered count"
-      },
-      {
-        id: "speakers_confirmed",
-        label: "Confirmed speakers",
+        sub: k.catalog.registrations_target ? "/ " + formatValue(k.catalog.registrations_target, "count") : "",
+        foot: "+" + formatValue(k.catalog.registrations_last_7d, "count") + " this week"
+      }),
+      statCard({
+        label: "Speakers confirmed",
         value: formatValue(k.catalog.speakers_confirmed, "count"),
-        note: k.targets.speakers
-          ? formatValue(k.catalog.speakers_confirmed_vs_target, "ratio") + " of " + formatValue(k.targets.speakers, "count") + " target"
-          : "Confirmed on programme"
-      },
-      {
-        id: "agenda_slots_filled",
+        sub: k.targets.speakers ? "/ " + formatValue(k.targets.speakers, "count") : "",
+        foot: formatValue(k.catalog.speakers_accepted, "count") + " awaiting"
+      }),
+      statCard({
         label: "Published sessions",
         value: formatValue(k.catalog.agenda_slots_filled, "count"),
-        note: k.catalog.agenda_slots_planned
-          ? "of " + formatValue(k.catalog.agenda_slots_planned, "count") + " planned slots"
-          : "Filled sessions"
-      },
-      {
-        id: "sponsors_committed_count",
+        sub: k.catalog.agenda_slots_planned ? "/ " + formatValue(k.catalog.agenda_slots_planned, "count") : "",
+        foot: formatValue(unfilled, "count") + " unfilled",
+        attention: unfilled > 0
+      }),
+      statCard({
         label: "Confirmed sponsors",
         value: formatValue(k.catalog.sponsors_committed_count, "count"),
-        note: tierSummary || "Committed organisations"
-      }
-    ];
-
-    document.getElementById("public-kpis").innerHTML = publicCards.map(function (c) {
-      return '<article class="kpi">' +
-        '<div class="kpi-top"><span class="kpi-label">' + escapeHtml(c.label) + "</span>" + tagChip(c.id) + "</div>" +
-        '<div class="kpi-value">' + escapeHtml(c.value) + "</div>" +
-        '<div class="kpi-foot"><span>' + escapeHtml(c.note) + "</span></div>" +
-        "</article>";
-    }).join("");
+        foot: tierSummary || "Committed organisations"
+      })
+    ].join("");
 
     // Published Filled programme
     renderPublicProgramme(data.agenda);
@@ -693,7 +770,7 @@
     if (!confirmedSpeakers.length) {
       speakersRoot.innerHTML = '<div class="card"><p class="empty-state">No confirmed speakers published yet.</p></div>';
     } else {
-      speakersRoot.innerHTML = confirmedSpeakers.map(function (s) {
+      var speakerCards = confirmedSpeakers.map(function (s) {
         var metaParts = [s.Organization, s.Country].filter(Boolean).join(" · ");
         return '<article class="card speaker-card">' +
           '<div class="speaker-card-head">' + tagChip(s["Speaker ID"]) + tagChip(s.Track) + "</div>" +
@@ -701,6 +778,21 @@
           '<p class="speaker-talk">' + escapeHtml(s["Proposed session title"]) + "</p>" +
           "</article>";
       }).join("");
+      var speakerShown = state.expandSpeakers ? confirmedSpeakers : confirmedSpeakers.slice(0, MOBILE_CHIP_CAP);
+      var speakerExtra = confirmedSpeakers.length - speakerShown.length;
+      var speakerChips = speakerShown.map(function (s) {
+        return '<article class="mini-card">' +
+          '<div class="speaker-name">' + escapeHtml(s["Full name"]) + "</div>" +
+          '<div class="prog-sub">' + escapeHtml(s.Organization || "") + "</div>" +
+          "</article>";
+      }).join("");
+      if (speakerExtra > 0) {
+        speakerChips += '<button type="button" class="show-more" data-show-all="speakers">+' +
+          speakerExtra + " more</button>";
+      }
+      speakersRoot.innerHTML =
+        '<div class="speakers-desktop grid-3">' + speakerCards + "</div>" +
+        '<div class="speakers-mobile chip-grid">' + speakerChips + "</div>";
     }
 
     // Confirmed sponsors only (never dollar amounts or unannounced pipeline)
@@ -717,30 +809,38 @@
     if (!sortedSponsors.length) {
       sponsorsRoot.innerHTML = '<div class="card"><p class="empty-state">No confirmed sponsors published yet.</p></div>';
     } else {
-      sponsorsRoot.innerHTML = sortedSponsors.map(function (s) {
+      var sponsorCards = sortedSponsors.map(function (s) {
         return '<article class="card sponsor-card">' +
           '<div class="sponsor-card-top">' + tagChip(s["Sponsor ID"]) + tagChip(s.Tier) + "</div>" +
           '<div class="sponsor-name">' + escapeHtml(s.Organization) + "</div>" +
           "<div>" + statusCell("Confirmed") + "</div>" +
           "</article>";
       }).join("");
+      var sponsorShown = state.expandSponsors ? sortedSponsors : sortedSponsors.slice(0, MOBILE_CHIP_CAP);
+      var sponsorExtra = sortedSponsors.length - sponsorShown.length;
+      var sponsorChips = sponsorShown.map(function (s) {
+        return '<article class="mini-card">' +
+          '<div class="sponsor-name">' + escapeHtml(s.Organization) + "</div>" +
+          '<div class="prog-sub">' + escapeHtml(s.Tier || "") + "</div>" +
+          "</article>";
+      }).join("");
+      if (sponsorExtra > 0) {
+        sponsorChips += '<button type="button" class="show-more" data-show-all="sponsors">+' +
+          sponsorExtra + " more</button>";
+      }
+      sponsorsRoot.innerHTML =
+        '<div class="sponsors-desktop grid-4">' + sponsorCards + "</div>" +
+        '<div class="sponsors-mobile chip-grid">' + sponsorChips + "</div>";
     }
 
-    // Aggregate weekly trend (no attendee PII)
-    var weeks = weeklyBuckets(data.registrations);
-    document.getElementById("public-reg-chart").innerHTML = trendChart(data.registrations);
-    document.getElementById("public-reg-progress").innerHTML = barList([
-      {
-        label: "Registered vs target",
-        value: k.catalog.registrations_total,
-        display: formatValue(k.catalog.registrations_total, "count") + " / " + formatValue(k.catalog.registrations_target, "count"),
-        primary: true
-      }
-    ], k.catalog.registrations_target || k.catalog.registrations_total || 1);
-    document.getElementById("public-reg-caption").textContent =
-      formatValue(k.catalog.registrations_total, "count") + " registered (" +
-      formatValue(k.catalog.registrations_vs_target, "ratio") + " of target) · " +
-      weeks.length + " weekly buckets · aggregate counts only";
+    // Cumulative trend with a dashed target line. KPI strip already shows
+    // the registered / last-7-days figures, so those are not repeated here.
+    document.getElementById("public-reg-chart").innerHTML = trendChart(
+      data.registrations,
+      k.catalog.registrations_target
+    );
+    document.getElementById("public-reg-progress").innerHTML = "";
+    document.getElementById("public-reg-caption").textContent = "";
   }
 
   /* -----------------------------------------------------------------------
@@ -750,10 +850,6 @@
   function renderAdmin(data) {
     var settings = settingMap(data.config);
     var k = computeKpis(data, settings);
-    var name = settings["Event name"] || "GRC Engineering Club Summit 2027";
-    var month = settings["Event month"] || "";
-    var tz = settings["Time zone"] || "";
-    var placeholder = settings["Event date (placeholder)"] || "";
 
     // Status strip
     var statusText = document.getElementById("admin-status-text");
@@ -790,13 +886,10 @@
       statusActions.innerHTML = tagChip(statusBadge);
     }
 
-    document.getElementById("admin-event-name").textContent = name;
-    document.getElementById("admin-event-sub").textContent =
-      [month, placeholder ? "Placeholder date " + placeholder : "", tz].filter(Boolean).join(" · ");
+    fillEventMeta("admin", settings);
     document.getElementById("admin-days-to-event").textContent =
       k.catalog.days_to_event === "" ? "—" : formatValue(k.catalog.days_to_event, "count");
-    document.getElementById("admin-date-caption").textContent =
-      placeholder ? "to " + placeholder + " (placeholder)" : "date to be confirmed";
+    document.getElementById("admin-date-caption").textContent = "days to event";
 
     // Headline KPIs driven by Config B14:B18
     var headlineIds = [
@@ -807,15 +900,34 @@
       settings["Headline KPI 5"]
     ].filter(function (id) { return id && String(id).trim(); });
 
+    var attentionIds = {
+      milestones_overdue: true,
+      tasks_overdue: true,
+      agenda_slots_unfilled: true,
+      risks_open: true
+    };
     document.getElementById("admin-kpis").innerHTML = headlineIds.map(function (id) {
       var label = k.labels[id] || id;
       var unit = k.units[id] || "count";
       var value = k.catalog[id];
-      return '<article class="kpi">' +
-        '<div class="kpi-top"><span class="kpi-label">' + escapeHtml(label) + "</span>" + kpiDot(id, value) + "</div>" +
-        '<div class="kpi-value">' + escapeHtml(formatValue(value, unit)) + "</div>" +
-        '<div class="kpi-foot">' + tagChip(id) + "</div>" +
-        "</article>";
+      var foot = "";
+      if (id === "registrations_vs_target") {
+        foot = "+" + formatValue(k.catalog.registrations_last_7d, "count") + " this week";
+      } else if (id === "speakers_confirmed_vs_target") {
+        foot = formatValue(k.catalog.speakers_accepted, "count") + " awaiting";
+      } else if (id === "sponsors_vs_target") {
+        foot = formatValue(k.catalog.sponsors_committed_count, "count") + " committed";
+      } else if (id === "milestones_overdue") {
+        foot = formatValue(k.catalog.milestones_due_14d, "count") + " due in 14 days";
+      } else if (id === "agenda_slots_unfilled") {
+        foot = formatValue(k.catalog.agenda_slots_tentative, "count") + " tentative";
+      }
+      return statCard({
+        label: label,
+        value: formatValue(value, unit),
+        foot: foot,
+        attention: Boolean(attentionIds[id] && Number(value) > 0)
+      });
     }).join("");
 
     // Speaker pipeline (flat 4px bars, orange on primary Confirmed bar)
@@ -889,14 +1001,13 @@
     document.getElementById("overdue-milestones").innerHTML = milestoneTable(overdue, true);
     document.getElementById("upcoming-milestones").innerHTML = milestoneTable(upcoming, false);
 
-    // Registrations trend & ticket type breakdown (columns A:H only)
-    document.getElementById("admin-reg-chart").innerHTML = trendChart(data.registrations);
+    // Cumulative trend vs target. Headline KPIs already show registered / last 7 days.
+    document.getElementById("admin-reg-chart").innerHTML = trendChart(
+      data.registrations,
+      k.catalog.registrations_target
+    );
     document.getElementById("admin-reg-caption").textContent =
-      formatValue(k.catalog.registrations_total, "count") + " registered of " +
-      formatValue(k.catalog.registrations_target, "count") + " target (" +
-      formatValue(k.catalog.registrations_vs_target, "ratio") + "). " +
-      formatValue(k.catalog.registrations_last_7d, "count") + " in the last 7 days, " +
-      formatValue(k.catalog.registrations_cancelled, "count") + " cancelled.";
+      "Computed from Registrations!A3:H5000 (non-personal columns only).";
 
     var ticketCounts = {};
     (data.registrations || []).forEach(function (r) {
@@ -939,13 +1050,24 @@
       formatValue(k.catalog.sponsors_vs_target, "ratio") + ").</p>";
 
     // Budget
-    document.getElementById("budget-bars").innerHTML = barList([
-      { label: "Spent", value: k.catalog.budget_spent, display: formatValue(k.catalog.budget_spent, "currency"), primary: true },
-      { label: "Remaining", value: k.catalog.budget_remaining, display: formatValue(k.catalog.budget_remaining, "currency") }
-    ], k.catalog.budget_budgeted || 1) +
+    var budgetRows = (data.budget || []).map(function (r) {
+      return {
+        label: r.Category || r["Line ID"] || "Line",
+        value: toNumber(r.Budgeted),
+        display: formatValue(toNumber(r.Budgeted), "currency")
+      };
+    });
+    var budgetMax = Math.max.apply(null, budgetRows.map(function (r) { return r.value; }).concat([1]));
+    document.getElementById("budget-bars").innerHTML = (budgetRows.length
+      ? budgetBars(budgetRows, budgetMax)
+      : budgetBars([
+          { label: "Spent", value: k.catalog.budget_spent, display: formatValue(k.catalog.budget_spent, "currency"), primary: true },
+          { label: "Remaining", value: k.catalog.budget_remaining, display: formatValue(k.catalog.budget_remaining, "currency") }
+        ], k.catalog.budget_budgeted || 1)) +
       '<p class="card-note">Total budgeted <span class="tabular">' +
-      formatValue(k.catalog.budget_budgeted, "currency") + "</span> (" +
-      formatValue(k.catalog.budget_spent_vs_budget, "ratio") + " spent).</p>";
+      formatValue(k.catalog.budget_budgeted, "currency") +
+      '</span> · spent <span class="tabular">' +
+      formatValue(k.catalog.budget_spent, "currency") + "</span>.</p>";
 
     // Open tasks table
     var openTasks = (data.tasks || []).filter(function (t) { return t.Status && t.Status !== "Done"; });
@@ -1050,7 +1172,7 @@
     var btn = document.getElementById("btn-google-signin");
     if (btn) {
       btn.disabled = busy;
-      btn.textContent = busy ? "Connecting to Google Sheet…" : "Sign in with Google";
+      btn.innerHTML = lucideSvg("log-in") + (busy ? "Connecting to Google Sheet…" : "Sign in with Google");
     }
   }
 
@@ -1085,10 +1207,12 @@
       if (el) el.innerHTML = "";
     });
     var textResets = {
-      "admin-event-name": "GRC Engineering Club Summit 2027",
       "admin-event-sub": "",
+      "admin-event-date": "Loading…",
+      "admin-event-location": "",
+      "admin-event-tz": "",
       "admin-days-to-event": "—",
-      "admin-date-caption": "",
+      "admin-date-caption": "days to event",
       "admin-reg-caption": ""
     };
     Object.keys(textResets).forEach(function (id) {
@@ -1410,11 +1534,35 @@
     document.getElementById("programme-filters").addEventListener("click", function (ev) {
       var btn = ev.target.closest("button[data-day]");
       if (!btn || !state.publicData) return;
+      state.dayChosen = true;
+      state.expandProgramme = false;
       state.selectedDay = btn.getAttribute("data-day") || "all";
       renderPublicProgramme(state.publicData.agenda);
     });
 
+    document.getElementById("view-public").addEventListener("click", function (ev) {
+      var btn = ev.target.closest("[data-show-all]");
+      if (!btn || !state.publicData) return;
+      var which = btn.getAttribute("data-show-all");
+      if (which === "programme") state.expandProgramme = true;
+      if (which === "speakers") state.expandSpeakers = true;
+      if (which === "sponsors") state.expandSponsors = true;
+      renderPublic(state.publicData);
+    });
+
     document.getElementById("btn-google-signin").addEventListener("click", handleGoogleSignIn);
+  }
+
+  function syncFolds() {
+    var mobile = isMobile();
+    var publicFolds = document.querySelectorAll("#view-public details.fold");
+    var adminFolds = document.querySelectorAll("#admin-dashboard details.fold");
+    if (!mobile) {
+      document.querySelectorAll("details.fold").forEach(function (el) { el.open = true; });
+      return;
+    }
+    publicFolds.forEach(function (el, i) { el.open = i < 2; });
+    adminFolds.forEach(function (el, i) { el.open = i < 2; });
   }
 
   function boot() {
@@ -1432,6 +1580,14 @@
 
     state.activeView = resolveViewFromHash();
     wireEvents();
+    syncFolds();
+    window.matchMedia(MOBILE_MQ).addEventListener("change", function () {
+      if (!state.dayChosen) state.selectedDay = "all";
+      state.expandProgramme = false;
+      syncFolds();
+      if (state.publicData) renderPublic(state.publicData);
+      updateViewChrome();
+    });
     updateViewChrome();
 
     var loadBanner = document.getElementById("load-error-banner");
