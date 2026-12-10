@@ -23,8 +23,8 @@
  */
 window.SUMMIT_DASHBOARD_CONFIG = {
   googleAuth: {
-    clientId: "",
-    spreadsheetId: ""
+    clientId: "149926389938-pujsu6br86e7rig351t8gode1kuugat3.apps.googleusercontent.com",
+    spreadsheetId: "11gH02b2ujHNOwcq7HOU9p83hKDA0_VSZvybuqU3BwBg"
   },
   csvUrls: {
     config: "",
