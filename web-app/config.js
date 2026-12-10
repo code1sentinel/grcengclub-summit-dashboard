@@ -20,8 +20,14 @@
  *    the internet. Only publish non-sensitive aggregate or public tabs (such as
  *    a curated public agenda or confirmed sponsors). Never publish a tab that
  *    contains real attendee names, emails, or other personal data.
+ *
+ * 3. PUBLIC REGISTER BUTTON: registerUrl
+ *    Public Eventbrite / Luma / Tito URL for the attendee Register CTA.
+ *    Leave empty to show a disabled "Registration opens soon" button.
+ *    This is a public page URL, not a secret. Never put API keys here.
  */
 window.SUMMIT_DASHBOARD_CONFIG = {
+  registerUrl: "",
   googleAuth: {
     clientId: "",
     spreadsheetId: ""

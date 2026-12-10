@@ -4,7 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>anti checkbox summit · GRC Engineering Club</title>
-  <meta name="description" content="Public programme and private organiser dashboard for GRC Engineering Club Summit 2027.">
+  <meta name="description" content="anti checkbox summit — GRC Engineering Club Summit 2027. Programme, confirmed speakers and sponsors. Date and venue to be confirmed.">
+  <link rel="canonical" href="https://code1sentinel.github.io/grcengclub-summit-dashboard/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="anti checkbox summit · GRC Engineering Club">
+  <meta property="og:description" content="A community summit for people who ship GRC. Programme, confirmed speakers and sponsors. March 2027, date and venue to be confirmed.">
+  <meta property="og:url" content="https://code1sentinel.github.io/grcengclub-summit-dashboard/">
+  <meta property="og:image" content="https://code1sentinel.github.io/grcengclub-summit-dashboard/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="anti checkbox summit wordmark in orange on a dark background">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="anti checkbox summit · GRC Engineering Club">
+  <meta name="twitter:description" content="A community summit for people who ship GRC. Programme, confirmed speakers and sponsors. March 2027, date and venue to be confirmed.">
+  <meta name="twitter:image" content="https://code1sentinel.github.io/grcengclub-summit-dashboard/og.png">
   <link rel="icon" href="logo.jpeg" type="image/jpeg">
   <link rel="stylesheet" href="styles.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -16,44 +29,31 @@
         <img class="brand-logo" src="logo.jpeg" width="40" height="40" alt="GRC Engineering Club">
         <div class="brand-text">
           <span class="brand-name">GRC Engineering Club</span>
-          <span class="eyebrow" id="topbar-title">Summit dashboard</span>
+          <span class="eyebrow" id="topbar-title">Summit 2027</span>
         </div>
       </div>
-      <div class="topbar-controls">
-        <nav class="view-switcher" aria-label="Dashboard view">
-          <a href="#public" id="nav-public" class="view-tab is-active" aria-current="page">Public view</a>
-          <a href="#admin" id="nav-admin" class="view-tab">Admin view</a>
-        </nav>
-        <div class="topbar-session" id="topbar-session">
-          <span class="chip chip-example" id="topbar-data-badge">EXAMPLE DATA</span>
-        </div>
+      <div class="topbar-controls" id="topbar-session" hidden>
+        <span class="chip chip-example" id="topbar-data-badge">EXAMPLE DATA</span>
       </div>
     </div>
   </header>
 
-  <section class="notices" id="notices" aria-label="Data and privacy notices">
+  <section class="notices" id="notices" aria-label="Data notices">
     <div class="notice-stack">
       <div class="notice notice-error" id="load-error-banner" role="alert" hidden></div>
-      <div class="notice" id="example-banner">
-        <span class="chip chip-example">EXAMPLE DATA</span>
-        <span class="notice-long">Fictional people, organisations and numbers. The event date is a placeholder, not the confirmed date.</span>
-        <span class="notice-short">Example data · never publish names or emails</span>
-      </div>
-      <div class="notice" id="privacy-notice">
-        <span class="chip">Privacy</span>
-        <span class="notice-long">Publishing a Google Sheet to the web makes it public. Only publish non-sensitive aggregates and never publish real attendee names, emails or other personal data.</span>
-        <span class="notice-short">Never publish names or emails</span>
+      <div class="notice notice-slim" id="example-banner">
+        Example data · fictional people · placeholder date
       </div>
     </div>
   </section>
 
   <main class="page">
     <!-- =================================================================
-         PUBLIC VIEW (#public): aggregates, Filled programme, confirmed
-         speakers, confirmed sponsors, aggregate weekly registration trend
+         PUBLIC VIEW (#public): attendee-facing programme, confirmed
+         speakers, confirmed sponsors. No pipeline metrics.
          ================================================================= -->
     <div id="view-public">
-      <section class="event-header">
+      <section class="public-hero" aria-labelledby="public-event-name">
         <div class="lockup">
           <h1 class="lockup-wordmark" id="public-event-name">
             <svg class="lockup-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -64,6 +64,7 @@
             <span class="lockup-anti">anti checkbox</span>
             <span class="lockup-summit">summit</span>
           </h1>
+          <p class="public-tagline" id="public-tagline">GRC Engineering Club Summit 2027</p>
           <div class="event-meta">
             <span><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span id="public-event-date">Loading…</span></span>
             <span><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span id="public-event-location"></span></span>
@@ -71,25 +72,24 @@
           </div>
           <p class="visually-hidden" id="public-event-sub">Loading…</p>
         </div>
-        <div class="event-actions">
+        <div class="public-register-card" id="public-register-card">
           <div class="event-countdown">
             <div class="big-number" id="public-days-to-event">—</div>
             <div class="muted" id="public-date-caption">days to event</div>
           </div>
+          <div id="public-register-cta"></div>
         </div>
       </section>
-
-      <section class="kpi-strip" id="public-kpis" aria-label="Summit snapshot"></section>
 
       <details class="card fold" open>
         <summary class="card-head">
           <div>
-            <span class="muted" id="public-programme-meta">Published programme · Filled sessions</span>
+            <span class="muted" id="public-programme-meta">Published programme</span>
             <h2 class="section-title">Programme</h2>
           </div>
           <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
-        <p class="section-sub">Confirmed sessions currently published on the schedule. Tentative holds and open slots are excluded.</p>
+        <p class="section-sub">Sessions currently on the published schedule. Tentative holds and open slots are not listed.</p>
         <div class="filter-group" id="programme-filters" role="group" aria-label="Filter programme by day"></div>
         <div class="table-wrap" id="public-programme"></div>
       </details>
@@ -117,22 +117,6 @@
         <p class="section-sub">Organisations confirmed for the summit, grouped by sponsorship tier.</p>
         <div id="public-sponsors"></div>
       </details>
-
-      <details class="card fold">
-        <summary class="card-head">
-          <div>
-            <span class="muted">Registrations · Aggregate weekly trend</span>
-            <h2 class="section-title">Registration pace</h2>
-          </div>
-          <svg class="lucide fold-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </summary>
-        <p class="section-sub">Weekly aggregate counts from registered tickets only. No attendee names or emails are included.</p>
-        <div class="chart-wrap" id="public-reg-chart"></div>
-        <div class="chart-summary" hidden>
-          <div id="public-reg-progress"></div>
-          <p class="muted chart-caption" id="public-reg-caption"></p>
-        </div>
-      </details>
     </div>
 
     <!-- =================================================================
@@ -141,6 +125,12 @@
          with EXAMPLE DATA fallback when config.googleAuth is empty
          ================================================================= -->
     <div id="view-admin" hidden>
+      <div class="admin-nav-row">
+        <nav class="view-switcher" aria-label="Dashboard view">
+          <a href="#public" id="nav-public" class="view-tab">Public view</a>
+          <a href="#admin" id="nav-admin" class="view-tab">Admin view</a>
+        </nav>
+      </div>
       <section class="auth-gate" id="admin-auth-gate" hidden>
         <div>
           <span class="eyebrow">Admin view · Google Sign-In required</span>
@@ -183,6 +173,7 @@
           <div class="admin-bar-right" id="admin-status-actions"></div>
         </div>
         <p class="auth-error admin-refresh-error" id="admin-refresh-error" role="alert" hidden></p>
+        <p class="admin-source-note" id="admin-source-note"></p>
 
         <section class="event-header">
           <div class="lockup">
@@ -211,6 +202,7 @@
         </section>
 
         <section class="kpi-strip" id="admin-kpis" aria-label="Headline numbers"></section>
+        <section class="kpi-strip" id="admin-pipeline-kpis" aria-label="Planning snapshot"></section>
 
         <section class="grid-2">
           <details class="card fold" open>
@@ -347,10 +339,17 @@
     </div>
   </main>
 
-  <footer class="site-footer">
-    <p class="footer-source" id="source-note"></p>
-    <p class="footer-note">All people, organisations and figures are fictional EXAMPLE DATA. The event date is a placeholder until confirmed. Optional web view; the Google Sheet is the source of truth.</p>
+  <footer class="site-footer" id="public-footer">
+    <p class="footer-note">Fictional EXAMPLE DATA. The event date is a placeholder until confirmed.</p>
   </footer>
+
+  <div id="public-sticky-bar" hidden>
+    <div class="sticky-copy">
+      <strong id="sticky-event-name">anti checkbox summit</strong>
+      <span class="sticky-date" id="sticky-date"></span>
+    </div>
+    <div id="sticky-register-cta"></div>
+  </div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>

@@ -37,7 +37,32 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
           GOOGLE_SPREADSHEET_ID: ${{ vars.GOOGLE_SPREADSHEET_ID }}
         run: |
-          node -e 'const fs=require("fs");const c=(process.env.GOOGLE_CLIENT_ID||"").trim(),s=(process.env.GOOGLE_SPREADSHEET_ID||"").trim();if(c&&s){const cfg={googleAuth:{clientId:c,spreadsheetId:s},csvUrls:{config:"",timeline:"",speakers:"",agenda:"",registrations:"",sponsors:"",budget:"",tasks:"",risks:"",postEvent:""}};fs.writeFileSync("web-app/config.js","window.SUMMIT_DASHBOARD_CONFIG = "+JSON.stringify(cfg,null,2)+";\n");console.log("Injected googleAuth into web-app/config.js");}'
+          node <<'NODE'
+          const fs = require("fs");
+          const src = fs.readFileSync("web-app/config.js", "utf8");
+          const get = (key) => {
+            const match = src.match(new RegExp(key + String.raw`\s*:\s*["']([^"']*)["']`));
+            return match ? match[1] : "";
+          };
+          const clientId = (process.env.GOOGLE_CLIENT_ID || "").trim();
+          const spreadsheetId = (process.env.GOOGLE_SPREADSHEET_ID || "").trim();
+          if (clientId && spreadsheetId) {
+            const cfg = {
+              registerUrl: get("registerUrl"),
+              googleAuth: { clientId, spreadsheetId },
+              csvUrls: {
+                config: "", timeline: "", speakers: "", agenda: "",
+                registrations: "", sponsors: "", budget: "", tasks: "",
+                risks: "", postEvent: ""
+              }
+            };
+            fs.writeFileSync(
+              "web-app/config.js",
+              "window.SUMMIT_DASHBOARD_CONFIG = " + JSON.stringify(cfg, null, 2) + ";\n"
+            );
+            console.log("Injected googleAuth into web-app/config.js");
+          }
+          NODE
       - name: Upload web-app artifact
         uses: actions/upload-pages-artifact@v3
         with:

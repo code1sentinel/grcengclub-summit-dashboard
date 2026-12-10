@@ -125,7 +125,7 @@ Read apps-script/WeeklySlackSummary.gs. Tell me the exact Script Properties I ne
 Show me how to run the optional web app in web-app/ with no build step. I want to use the bundled example CSVs, not a published Google Sheet. Warn me again about Publish to web and personal data. Then start (or tell me to start) python3 -m http.server 8000 from web-app/ and tell me what I should see at http://localhost:8000.
 ```
 
-**What you should see.** An EXAMPLE DATA banner, the event name, a days-to-event number, five headline cards, a speaker pipeline, unfilled agenda slots, a registration trend, sponsors, budget, tasks and risks. `config.js` should still have empty URL strings.
+**What you should see.** A slim Example data note, lockup C, date/venue, a days-to-event number, and a disabled Register button until `registerUrl` is set. Programme, confirmed speakers (name and org) and sponsors by tier. Open `#admin` for pipeline metrics, the speaker pipeline, unfilled slots, registration trend, budget, tasks and risks. `config.js` should still have empty `registerUrl`, `googleAuth`, and `csvUrls`.
 
 **If it did not work.** If the page is blank or shows a fetch error, you probably opened `index.html` as a `file://` URL. Use the local server instead. If the numbers are all zero, the CSVs in `web-app/data/` may be missing — run `python3 scripts/build_template.py` from the repo root. If the browser blocks the request, check you are really visiting `http://localhost:8000`.
 

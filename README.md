@@ -16,7 +16,7 @@ All people, organisations and figures in the template are **fictional** and labe
 | `template/csv/` | One CSV per tab (Budget, Tasks and Risks are also split out from the single “Budget and tasks” tab). |
 | `apps-script/` | Feed stubs and the weekly Slack summary, plus a manifest. |
 | `looker-studio/SETUP.md` | How to point Looker Studio at the Sheet. |
-| `web-app/` | Optional static dashboard with Public view (`#public`) and Google Sign-In Admin view (`#admin`). No build step. |
+| `web-app/` | Optional static dashboard: attendee Public view (`#public`) and Google Sign-In Admin view (`#admin`). No build step. |
 | `GUIDE_REBUILD_WITH_CLAUDE_CODE.md` | Rebuild and extend the kit yourself, with copy-paste prompts. |
 | `AGENTS.md` | Project rules for Cursor and Claude Code. |
 | `docs/GOOGLE_AUTH_SETUP.md` | Connect Admin view (`#admin`) to a private Google Sheet via Google Sign-In (`Registrations!A3:H5000` only). |
@@ -48,7 +48,7 @@ Do this against the example data first. Leave real registrations and speaker ema
 
 3. **Optional: paste in Apps Script (about 8 minutes).** Extensions → Apps Script. Copy `apps-script/Code.gs`, `WeeklySlackSummary.gs` and, if you use the Apps Script CLI later, `appsscript.json`. In Project Settings → Script Properties, add `DRY_RUN` = `true`. Do **not** paste a Slack webhook into the code. Run `dryRunWeeklySummary` and read the log. You should see the headline numbers in a draft message, and nothing should be posted.
 
-4. **Optional: preview the web page (about 5 minutes).** In a terminal: `cd web-app && python3 -m http.server 8000`, then open `http://localhost:8000`. Use the topbar switcher to preview both **Public view** (`#public`) and **Admin view** (`#admin`) against the bundled EXAMPLE DATA. Leave `config.js` empty for now; when you are ready to connect `#admin` to your private Google Sheet, follow `docs/GOOGLE_AUTH_SETUP.md`.
+4. **Optional: preview the web page (about 5 minutes).** In a terminal: `cd web-app && python3 -m http.server 8000`, then open `http://localhost:8000`. Public view (`#public`) is the attendee page (programme, speakers, sponsors, Register). Open `http://localhost:8000/#admin` for the organiser dashboard. Leave `config.js` empty for now (`registerUrl`, `googleAuth`, and `csvUrls`); when you are ready to connect `#admin` to your private Google Sheet, follow `docs/GOOGLE_AUTH_SETUP.md`.
 
 5. **Optional: skim Looker Studio (about 4 minutes).** Follow `looker-studio/SETUP.md` far enough to know you can attach the Sheet later. You do not have to finish a report today.
 

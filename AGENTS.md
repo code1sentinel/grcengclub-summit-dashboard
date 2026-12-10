@@ -66,10 +66,10 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 ## Web app
 
 - Static: `index.html`, `styles.css`, `app.js`, `config.js`. No build step, no npm package.
-- Dual hash-routed views: **Public view** (`#public`, default — aggregates, published `Filled` programme, confirmed speakers, confirmed sponsors, aggregate weekly trend) and **Admin view** (`#admin` — full organiser operations).
+- Dual hash-routed views: **Public view** (`#public`, default — attendee-facing hero, published programme, confirmed speakers and sponsors) and **Admin view** (`#admin` — full organiser operations and pipeline metrics). The public header has no Admin toggle; organisers open `#admin` directly. Set `registerUrl` in `config.js` for the Register button.
 - Serve it locally with `python3 -m http.server 8000` from `web-app/` (opening the file as `file://` will fail CSV fetches).
 - `config.js` `googleAuth` (`clientId`, `spreadsheetId`) connects `#admin` privately via Google Identity Services OAuth + Sheets API v4 `values:batchGet`, requesting `Registrations!A3:H5000` only so columns `I` (`Attendee name`) and `J` (`Email`) are never downloaded. See `docs/GOOGLE_AUTH_SETUP.md`.
-- Leave `config.js` `googleAuth` and `csvUrls` empty in git to keep the default `EXAMPLE DATA` fallback; only use `csvUrls` for intentionally published non-sensitive aggregate/sanitised tabs.
+- Leave `config.js` `googleAuth`, `csvUrls`, and `registerUrl` empty in git to keep the default `EXAMPLE DATA` fallback; only use `csvUrls` for intentionally published non-sensitive aggregate/sanitised tabs. Set `registerUrl` to a public ticketing page when registration opens.
 
 ## Git workflow (shared repo)
 
