@@ -5,12 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>anti checkbox summit · GRC Engineering Club</title>
   <link rel="icon" href="/logo.jpeg" type="image/jpeg" />
-  <script>
-    (function () {
-      var p = new URLSearchParams(location.search).get("lockup");
-      document.documentElement.dataset.lockup = ["a", "b", "c"].includes(p) ? p : "a";
-    })();
-  </script>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -31,14 +25,11 @@
   <main class="page">
     <section class="event-header" aria-labelledby="event-name">
       <div class="lockup">
-        <p class="lockup-eyebrow">Summit 2027</p>
-        <div class="lockup-wordmark">
+        <h1 class="lockup-wordmark" id="event-name">
           <i data-lucide="square-x" class="lockup-icon" aria-hidden="true"></i>
-          <h1 id="event-name">
-            <span class="lockup-anti">anti checkbox</span>
-            <span class="lockup-summit">summit</span>
-          </h1>
-        </div>
+          <span class="lockup-anti">anti checkbox</span>
+          <span class="lockup-summit">summit</span>
+        </h1>
         <div class="event-meta">
           <span><i data-lucide="calendar"></i><span id="event-date"></span></span>
           <span><i data-lucide="map-pin"></i><span id="event-location"></span></span>

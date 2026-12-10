@@ -16,10 +16,7 @@ The **official GRC Engineering Club brand guide wins**. Source: [GRCEngClub/desi
 - Buttons: 14px/700, white on orange, 8px radius, orange glow on rest and hover.
 - Name is always exactly "GRC Engineering Club".
 - Nav mark: `app/client/public/logo.jpeg` at 40px with an 8px mask, plus the text wordmark. Same file is the favicon. Do not hotlink the design-system repo.
-- Event title is a text lockup (Inter only, no image files). Compare with `?lockup=a|b|c` until the owner picks one. Default is **A**.
-  - **A** (default) — orange uppercase tracked eyebrow `SUMMIT 2027` over Inter 600 white lowercase `anti checkbox` (`letter-spacing: -0.02em`), then the date/location row.
-  - **B** — one-line wordmark: `anti checkbox` in white and `summit` in `#E8650A`, Inter 700, same size, baseline-aligned.
-  - **C** — B plus a Lucide `square-x` in orange at cap height, a crossed-checkbox nod to the name. No icon well.
+- Event title is a one-line Inter lockup (no image files): Lucide `square-x` in `#E8650A` at cap height, then lowercase `anti checkbox` in white and `summit` in `#E8650A`, Inter 700, same size. The icon is `aria-hidden`, not clickable, and has no hover — it is a brand mark, not a control. Date and location sit under the wordmark.
 - The neon brand mark is cover-only and is not repeated on this dashboard (it is the same 1024px file as `logo.jpeg` today, and a second copy would sit on the KPI row).
 
 ## Layout references (Mobbin)
@@ -45,7 +42,7 @@ The organiser page is mainly **screen-shared at 1920×1080**. Where an official 
 | Orange eyebrows, chips, secondary figures | Orange only for **headline KPI numbers**, the **CTA**, and **attention** (overdue, open risks, unfilled agenda) | Too much orange on a dense ops board; secondary figures are white / `#F5F5F5` |
 | Stat labels 11px | Body and captions **≥ 14px**, axis labels **≥ 12px** | 11px dies on a 1080p share |
 | Featurebase Registered / Last 7 days / Spots strip above the chart | Removed | Duplicated the KPI row; chart has a dashed **Target** line instead |
-| Inter 300 merch lockup, small grey `summit` | Temporary `?lockup=` `a` / `b` / `c` (default **A**: orange `SUMMIT 2027` eyebrow over Inter 600 `anti checkbox`) | Light stacked title read as unfinished on a 1080p share |
+| Inter 300 merch lockup, small grey `summit` | One-line Inter 700 wordmark: orange Lucide `square-x` + white `anti checkbox` + orange `summit` | Light stacked title read as unfinished on a 1080p share |
 | Full pipeline columns, horizontal scroll | All columns visible at 1440 and 1080p; **3 cards + “+N more”**; Declined / Withdrawn narrower and muted | Screen-share must show the whole board |
 | Featurebase fill-behind-label budget rows | Thin **7px** bars, label left, amount right in tabular figures | Labels inside bars fail at 1080p |
 
