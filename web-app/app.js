@@ -37,9 +37,17 @@
 
   var PUBLIC_KEYS = ["config", "speakers", "agenda", "registrations", "sponsors"];
 
+  var MOBILE_MQ = "(max-width: 760px)";
+  var MOBILE_PROG_CAP = 5;
+  var MOBILE_CHIP_CAP = 4;
+
   var state = {
     activeView: "public",
     selectedDay: "all",
+    dayChosen: false,
+    expandProgramme: false,
+    expandSpeakers: false,
+    expandSponsors: false,
     publicData: null,
     liveTabs: {},
     publicSources: [],
@@ -216,6 +224,10 @@
   function formatTz(tz) {
     var s = String(tz || "");
     return s.replace("America/New_York", "US Eastern") || s;
+  }
+
+  function isMobile() {
+    return window.matchMedia(MOBILE_MQ).matches;
   }
 
   function lucideSvg(name) {
@@ -596,8 +608,9 @@
       if (dl && days.indexOf(dl) === -1) days.push(dl);
     });
 
-    // Reset selectedDay if it no longer exists
-    if (state.selectedDay !== "all" && days.indexOf(state.selectedDay) === -1) {
+    if (!state.dayChosen) {
+      state.selectedDay = (isMobile() && days.length) ? days[0] : "all";
+    } else if (state.selectedDay !== "all" && days.indexOf(state.selectedDay) === -1) {
       state.selectedDay = "all";
     }
 
@@ -641,7 +654,7 @@
       return;
     }
 
-    tableRoot.innerHTML =
+    var desktopTable =
       "<table><thead><tr>" +
       "<th>Slot</th>" +
       (state.selectedDay === "all" ? "<th>Day</th>" : "") +
@@ -668,6 +681,26 @@
           "</tr>";
       }).join("") +
       "</tbody></table>";
+
+    var mobileRows = state.expandProgramme ? visible : visible.slice(0, MOBILE_PROG_CAP);
+    var mobileExtra = visible.length - mobileRows.length;
+    var mobileList = mobileRows.map(function (a) {
+      var sub = [a["Speaker name"], a.Room].filter(Boolean).join(" · ") || a["Session type"] || "";
+      return '<article class="prog-row">' +
+        '<div class="prog-time">' + escapeHtml(a.Start) + "–" + escapeHtml(a.End) + "</div>" +
+        "<div>" +
+        '<div class="prog-title">' + escapeHtml(a["Session title"]) + "</div>" +
+        (sub ? '<div class="prog-sub">' + escapeHtml(sub) + "</div>" : "") +
+        "</div></article>";
+    }).join("");
+    if (mobileExtra > 0) {
+      mobileList += '<button type="button" class="show-more" data-show-all="programme">Show all · +' +
+        mobileExtra + " more</button>";
+    }
+
+    tableRoot.innerHTML =
+      '<div class="prog-desktop">' + desktopTable + "</div>" +
+      '<div class="prog-mobile">' + mobileList + "</div>";
   }
 
   function renderPublic(data) {
@@ -737,7 +770,7 @@
     if (!confirmedSpeakers.length) {
       speakersRoot.innerHTML = '<div class="card"><p class="empty-state">No confirmed speakers published yet.</p></div>';
     } else {
-      speakersRoot.innerHTML = confirmedSpeakers.map(function (s) {
+      var speakerCards = confirmedSpeakers.map(function (s) {
         var metaParts = [s.Organization, s.Country].filter(Boolean).join(" · ");
         return '<article class="card speaker-card">' +
           '<div class="speaker-card-head">' + tagChip(s["Speaker ID"]) + tagChip(s.Track) + "</div>" +
@@ -745,6 +778,21 @@
           '<p class="speaker-talk">' + escapeHtml(s["Proposed session title"]) + "</p>" +
           "</article>";
       }).join("");
+      var speakerShown = state.expandSpeakers ? confirmedSpeakers : confirmedSpeakers.slice(0, MOBILE_CHIP_CAP);
+      var speakerExtra = confirmedSpeakers.length - speakerShown.length;
+      var speakerChips = speakerShown.map(function (s) {
+        return '<article class="mini-card">' +
+          '<div class="speaker-name">' + escapeHtml(s["Full name"]) + "</div>" +
+          '<div class="prog-sub">' + escapeHtml(s.Organization || "") + "</div>" +
+          "</article>";
+      }).join("");
+      if (speakerExtra > 0) {
+        speakerChips += '<button type="button" class="show-more" data-show-all="speakers">+' +
+          speakerExtra + " more</button>";
+      }
+      speakersRoot.innerHTML =
+        '<div class="speakers-desktop grid-3">' + speakerCards + "</div>" +
+        '<div class="speakers-mobile chip-grid">' + speakerChips + "</div>";
     }
 
     // Confirmed sponsors only (never dollar amounts or unannounced pipeline)
@@ -761,13 +809,28 @@
     if (!sortedSponsors.length) {
       sponsorsRoot.innerHTML = '<div class="card"><p class="empty-state">No confirmed sponsors published yet.</p></div>';
     } else {
-      sponsorsRoot.innerHTML = sortedSponsors.map(function (s) {
+      var sponsorCards = sortedSponsors.map(function (s) {
         return '<article class="card sponsor-card">' +
           '<div class="sponsor-card-top">' + tagChip(s["Sponsor ID"]) + tagChip(s.Tier) + "</div>" +
           '<div class="sponsor-name">' + escapeHtml(s.Organization) + "</div>" +
           "<div>" + statusCell("Confirmed") + "</div>" +
           "</article>";
       }).join("");
+      var sponsorShown = state.expandSponsors ? sortedSponsors : sortedSponsors.slice(0, MOBILE_CHIP_CAP);
+      var sponsorExtra = sortedSponsors.length - sponsorShown.length;
+      var sponsorChips = sponsorShown.map(function (s) {
+        return '<article class="mini-card">' +
+          '<div class="sponsor-name">' + escapeHtml(s.Organization) + "</div>" +
+          '<div class="prog-sub">' + escapeHtml(s.Tier || "") + "</div>" +
+          "</article>";
+      }).join("");
+      if (sponsorExtra > 0) {
+        sponsorChips += '<button type="button" class="show-more" data-show-all="sponsors">+' +
+          sponsorExtra + " more</button>";
+      }
+      sponsorsRoot.innerHTML =
+        '<div class="sponsors-desktop grid-4">' + sponsorCards + "</div>" +
+        '<div class="sponsors-mobile chip-grid">' + sponsorChips + "</div>";
     }
 
     // Cumulative trend with a dashed target line. KPI strip already shows
@@ -1471,18 +1534,35 @@
     document.getElementById("programme-filters").addEventListener("click", function (ev) {
       var btn = ev.target.closest("button[data-day]");
       if (!btn || !state.publicData) return;
+      state.dayChosen = true;
+      state.expandProgramme = false;
       state.selectedDay = btn.getAttribute("data-day") || "all";
       renderPublicProgramme(state.publicData.agenda);
+    });
+
+    document.getElementById("view-public").addEventListener("click", function (ev) {
+      var btn = ev.target.closest("[data-show-all]");
+      if (!btn || !state.publicData) return;
+      var which = btn.getAttribute("data-show-all");
+      if (which === "programme") state.expandProgramme = true;
+      if (which === "speakers") state.expandSpeakers = true;
+      if (which === "sponsors") state.expandSponsors = true;
+      renderPublic(state.publicData);
     });
 
     document.getElementById("btn-google-signin").addEventListener("click", handleGoogleSignIn);
   }
 
   function syncFolds() {
-    var mobile = window.matchMedia("(max-width: 760px)").matches;
-    document.querySelectorAll("details.fold").forEach(function (el) {
-      if (!mobile) el.open = true;
-    });
+    var mobile = isMobile();
+    var publicFolds = document.querySelectorAll("#view-public details.fold");
+    var adminFolds = document.querySelectorAll("#admin-dashboard details.fold");
+    if (!mobile) {
+      document.querySelectorAll("details.fold").forEach(function (el) { el.open = true; });
+      return;
+    }
+    publicFolds.forEach(function (el, i) { el.open = i < 2; });
+    adminFolds.forEach(function (el, i) { el.open = i < 2; });
   }
 
   function boot() {
@@ -1501,8 +1581,12 @@
     state.activeView = resolveViewFromHash();
     wireEvents();
     syncFolds();
-    window.matchMedia("(max-width: 760px)").addEventListener("change", function (e) {
-      if (!e.matches) syncFolds();
+    window.matchMedia(MOBILE_MQ).addEventListener("change", function () {
+      if (!state.dayChosen) state.selectedDay = "all";
+      state.expandProgramme = false;
+      syncFolds();
+      if (state.publicData) renderPublic(state.publicData);
+      updateViewChrome();
     });
     updateViewChrome();
 

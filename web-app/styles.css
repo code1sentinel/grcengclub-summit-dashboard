@@ -294,6 +294,27 @@ h3.card-title,
   border-color: var(--grc-orange);
   color: var(--fg-1);
 }
+.notice-short { display: none; }
+
+.prog-mobile,
+.speakers-mobile,
+.sponsors-mobile { display: none; }
+
+.show-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: 8px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg-3);
+  font: var(--weight-semibold) var(--text-sm) var(--font-sans);
+  cursor: pointer;
+}
+.show-more:hover { color: var(--fg-1); border-color: rgba(232, 101, 10, 0.5); }
 
 .page {
   max-width: 1280px;
@@ -867,37 +888,107 @@ details.fold[open] > summary .fold-icon { transform: rotate(180deg); }
 }
 
 @media (max-width: 760px) {
-  .grid-2, .grid-3, .grid-4, .kpi-strip { grid-template-columns: 1fr; }
-  .event-header { flex-direction: column; align-items: flex-start; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .kpi-strip {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+  }
+  .kpi { padding: var(--space-3); }
+  .kpi .kpi-value { font-size: 22px; }
+  .kpi .kpi-label { letter-spacing: 0.04em; }
+  .kpi .delta { margin-top: 4px; }
+
+  .event-header { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
   .event-actions { flex-direction: column; align-items: flex-start; }
   .event-countdown { text-align: left; }
+  .event-countdown .big-number { font-size: 28px; }
+  .event-meta { margin-top: 4px; gap: var(--space-2); }
+  .event-meta span:nth-child(n+2) { display: none; }
   .lockup-wordmark {
     font-size: clamp(20px, 5.6vw, 28px);
     flex-wrap: wrap;
   }
   .brand-text .eyebrow { display: none; }
+  .topbar-session { display: none; }
+  .page {
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-8);
+  }
   .page, .topbar-inner, .notices, .site-footer {
     padding-left: var(--space-4);
     padding-right: var(--space-4);
   }
+  .card { padding: var(--space-4); }
+  .card-head { margin-bottom: var(--space-2); }
+  .section-sub { display: none; }
   .bar-row, .break-row {
     grid-template-columns: minmax(0, 1.2fr) minmax(48px, 1fr) auto;
   }
   .auth-gate { padding: var(--space-6); }
 
-  table, thead, tbody, th, td, tr { display: block; }
-  table { table-layout: auto; }
-  thead { display: none; }
-  tr {
+  .notice {
+    padding: 8px 12px;
+    gap: var(--space-2);
+  }
+  .notice-long { display: none; }
+  .notice-short { display: inline; }
+  #example-banner:not([hidden]) + #privacy-notice { display: none !important; }
+  .admin-bar .meta { display: none; }
+  .footer-note { display: none; }
+
+  .prog-desktop,
+  .speakers-desktop,
+  .sponsors-desktop { display: none; }
+  .prog-mobile { display: flex; flex-direction: column; }
+  .speakers-mobile,
+  .sponsors-mobile,
+  .chip-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+  }
+  .chip-grid .show-more { grid-column: 1 / -1; margin-top: 0; }
+  .prog-row {
+    display: grid;
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+    gap: var(--space-2);
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .prog-row:last-of-type { border-bottom: 0; }
+  .prog-time {
+    font-variant-numeric: tabular-nums;
+    font-size: var(--text-sm);
+    color: var(--fg-3);
+    line-height: 1.35;
+  }
+  .prog-title {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--fg-1);
+    line-height: 1.3;
+  }
+  .prog-sub {
+    font-size: var(--text-sm);
+    color: var(--fg-3);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mini-card {
+    padding: 8px 10px;
+    background: var(--bg-section);
     border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
-    padding: var(--space-3);
-    margin-bottom: var(--space-3);
+    min-width: 0;
   }
-  td {
-    height: auto;
-    padding: 4px 0;
-    border-bottom: 0;
-    white-space: normal;
+  .mini-card .speaker-name,
+  .mini-card .sponsor-name {
+    font-size: var(--text-sm);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
