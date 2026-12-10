@@ -2,12 +2,12 @@
 // through a Neon Realtime subscription to a sealed query issued by our own server.
 import { createRealtimeClient } from "@neon/realtime/client";
 import {
-  createIcons, Calendar, MapPin, Globe, UserPlus, Users, Mic, Handshake, Wallet,
+  createIcons, Calendar, MapPin, Globe, UserPlus,
   TrendingUp, TrendingDown, Minus, Star, Radio, Activity,
 } from "lucide";
 
 const ICONS = {
-  Calendar, MapPin, Globe, UserPlus, Users, Mic, Handshake, Wallet,
+  Calendar, MapPin, Globe, UserPlus,
   TrendingUp, TrendingDown, Minus, Star, Radio, Activity,
 };
 const icons = () => createIcons({ icons: ICONS });
@@ -52,27 +52,26 @@ function delta(now, prev, unit) {
   const cls = diff === 0 ? "flat" : "";
   return `<div class="delta"><b class="${cls}"><i data-lucide="${icon}"></i>${diff > 0 ? "+" : ""}${diff}</b>${unit}</div>`;
 }
-function kpiCard({ id, icon, label, value, sub, ratio, foot }) {
+function kpiCard({ id, label, value, sub, foot }) {
   return `<article class="card kpi" id="kpi-${id}">
-    <div class="kpi-label"><span class="icon-well sm"><i data-lucide="${icon}"></i></span>${esc(label)}</div>
     <div class="kpi-value">${value}${sub ? ` <small>${sub}</small>` : ""}</div>
-    ${ratio != null ? `<div class="progress"><span style="width:${Math.min(100, ratio * 100)}%"></span></div>` : ""}
+    <div class="kpi-label">${esc(label)}</div>
     ${foot ?? ""}
   </article>`;
 }
 function renderKpis({ kpis }) {
   const r = kpis.registrations, s = kpis.speakers, sp = kpis.sponsorship, b = kpis.budget, f = kpis.feedback;
   $("kpi-strip").innerHTML = [
-    kpiCard({ id: "registrations", icon: "users", label: "Registrations", value: r.total, sub: `/ ${r.target}`, ratio: r.vs_target,
+    kpiCard({ id: "registrations", label: "Registrations", value: r.total, sub: `/ ${r.target}`,
       foot: delta(r.last_7d, r.prev_7d, `${r.last_7d} in the last 7 days (prior 7: ${r.prev_7d})`) }),
-    kpiCard({ id: "speakers", icon: "mic", label: "Speakers confirmed", value: s.confirmed, sub: `/ ${s.target}`, ratio: s.vs_target,
+    kpiCard({ id: "speakers", label: "Speakers confirmed", value: s.confirmed, sub: `/ ${s.target}`,
       foot: `<div class="delta"><b>${s.accepted}</b>accepted, awaiting confirmation</div>` }),
-    kpiCard({ id: "sponsors", icon: "handshake", label: "Sponsorship", value: compactMoney(sp.committed_amount, sp.currency), sub: `/ ${compactMoney(sp.target, sp.currency)}`, ratio: sp.vs_target,
+    kpiCard({ id: "sponsors", label: "Sponsorship", value: compactMoney(sp.committed_amount, sp.currency), sub: `/ ${compactMoney(sp.target, sp.currency)}`,
       foot: `<div class="delta"><b>${compactMoney(sp.open_pipeline, sp.currency)}</b>still in the open pipeline</div>` }),
-    kpiCard({ id: "budget", icon: "wallet", label: "Budget spent", value: compactMoney(b.spent, b.currency), sub: `/ ${compactMoney(b.budgeted, b.currency)}`, ratio: b.spent_vs_budget,
+    kpiCard({ id: "budget", label: "Budget spent", value: compactMoney(b.spent, b.currency), sub: `/ ${compactMoney(b.budgeted, b.currency)}`,
       foot: `<div class="delta"><b>${compactMoney(b.remaining, b.currency)}</b>remaining</div>` }),
-    kpiCard({ id: "feedback", icon: "star", label: "Feedback score", value: f ? f.score.toFixed(1) : "–", sub: "/ 5",
-      ratio: f ? f.score / 5 : null, foot: `<div class="delta"><b class="flat">Simulated</b>${f ? `${f.responses} responses` : ""}</div>` }),
+    kpiCard({ id: "feedback", label: "Feedback score", value: f ? f.score.toFixed(1) : "–", sub: "/ 5",
+      foot: `<div class="delta"><b class="flat">Simulated</b>${f ? `${f.responses} responses` : ""}</div>` }),
   ].join("");
 }
 
@@ -202,7 +201,7 @@ function renderLivePanel() {
   const emptyRing = `<circle cx="48" cy="48" r="${r}" fill="none" stroke="#3A3A3A" stroke-width="9"/>`;
   $("live-panel").innerHTML = `
     <div>
-      <div class="kpi-label"><span class="icon-well sm"><i data-lucide="activity"></i></span><span class="eyebrow">Realtime</span></div>
+      <div class="eyebrow"><i data-lucide="activity"></i> Realtime</div>
       <div class="live-count">${mix.total || (rows ? 0 : "–")}</div>
       <div class="muted">${connected === "live" ? "Live registered tickets" : connected === "error" ? "Offline — showing last known" : "Connecting to live registrations"}</div>
     </div>
