@@ -147,7 +147,7 @@ Leave that terminal running. In your browser, open [http://localhost:3000](http:
 
 What you should see on the page:
 
-- the **GRC Engineering Club** wordmark and an **Example data** banner
+- the **GRC Engineering Club** logo and wordmark, an **anti checkbox summit** title, and an **Example data** banner
 - a **Live** pill in the top right (it may say Connecting for a few seconds if the database is waking up)
 - headline numbers, including registrations at **92 of 300** on a fresh seed
 - a button labelled **Add example registration**
@@ -258,7 +258,7 @@ More detail, including how to resolve a conflict, is in `docs/USING_WITH_CLAUDE_
 - **No real attendee data** anywhere public, and none committed to git. Names, emails, employers, or anything that identifies a real registrant or speaker must not land in the repo, in `template/csv/`, or in a pull request. Example rows stay labelled `EXAMPLE DATA` and use `@example.com`.
 - **Never commit `.env.local` or any keys.** No API keys, tokens, Slack webhook URLs, or shared secrets in any file, commit, or PR. Do not paste them into Slack, email, or chat.
 - **No new outbound calls** (a new external service the app talks to) without a short decision record in `docs/adr/`. The Neon calls are already recorded in `docs/adr/0001-neon-postgres-and-realtime.md`. No AI keys anywhere.
-- **UI changes** follow the brand guide in `docs/DESIGN.md` and the Mobbin layout references listed there (screens also live in `docs/design-refs/`). Inter only, self-hosted; Lucide icons; no emoji; 12px cards with no shadow; 8px buttons. Do not invent other colours. The Club logo is a trademark and is not in this repo; ask Andre before adding it.
+- **UI changes** follow the official Club guide (summarised in `docs/DESIGN.md`) and the Mobbin layout references listed there. Inter only, self-hosted; Lucide icons without wells; no emoji; 12px cards with no shadow; 8px orange CTAs. Do not invent other colours. The Club logo is `app/client/public/logo.jpeg` (nav + favicon); do not hotlink it.
 - The app has **no login** yet and only listens on your machine (`127.0.0.1`). Do not host it, and do not load real attendee data into Neon, until authentication and who may see personal data are decided.
 - **Do not invent the confirmed event date.** Keep 15 March 2027 as an editable placeholder until you or Andre provide the real one.
 - **Nobody merges without Andre’s say-so.**

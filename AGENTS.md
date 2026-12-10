@@ -83,7 +83,7 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 - The Realtime secret is server-only. The browser gets only a sealed query from `POST /api/live/registrations`. Keep names and emails out of live queries.
 - No login yet, and it only listens on 127.0.0.1. Don't host it or load real attendee data until auth and viewers are decided (see `docs/adr/0001-neon-postgres-and-realtime.md`).
 - No new outbound calls without an ADR in `docs/adr/`. No AI keys anywhere.
-- Design: follow `docs/DESIGN.md` (GRC Engineering Club brand, self-hosted Inter, Lucide icons, no emoji, 12px cards with no shadow, 8px buttons).
+- Design: the official Club guide wins ([GRCEngClub/design-system](https://github.com/GRCEngClub/design-system) `BRAND.md`). `docs/DESIGN.md` restates it for this app, including 1080p screen-share deviations (less orange, larger captions, raised muted grey). Self-hosted Inter, Lucide without icon wells, no emoji, 12px cards with no shadow, 8px buttons with the official orange CTA glow.
 
 ## Git workflow (shared repo)
 
@@ -96,7 +96,7 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 ## Style
 
 - Write for a learner: short sentences, copy-paste prompts, “what you should see”, and a common fix.
-- The summit is a GRC Engineering Club event. The Node app uses the Club brand tokens in `docs/DESIGN.md`. Don't invent other colours. The Club logo and brand-mark files are trademarks and aren't in this repo; ask Andre before adding them.
+- The summit is a GRC Engineering Club event. The official Club brand guide wins; `docs/DESIGN.md` restates it. Don't invent other colours. The Club logo lives at `app/client/public/logo.jpeg` (nav + favicon); do not hotlink it. The neon brand mark is cover-only and is not repeated on the dashboard.
 - Fictional people only, and obviously so (`@example.com`).
 - British or American spelling is fine; be consistent within a file. The existing kit uses a mix that leans British in the docs (“organisation”, “programme”) and US date order in ISO (`YYYY-MM-DD`).
 
