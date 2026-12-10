@@ -53,49 +53,50 @@
           <button type="button" class="seg active" data-period="all" aria-pressed="true">All</button>
         </div>
       </div>
-      <div class="stat-strip" id="overview-stats" aria-label="Registration summary"></div>
       <div class="overview-body">
         <div class="chart-wrap">
           <div class="chart" id="reg-chart"></div>
-          <p class="muted chart-caption" id="chart-caption"></p>
         </div>
         <aside class="live-panel" id="live-panel" aria-label="Realtime registrations"></aside>
       </div>
     </section>
 
     <section class="grid-2">
-      <article class="card">
-        <div class="card-head"><h2>Registration Capacity</h2><span class="muted" id="cap-total"></span></div>
+      <details class="card fold" open>
+        <summary class="card-head"><h2>Registration Capacity</h2><span class="muted" id="cap-total"></span><i data-lucide="chevron-down" class="fold-icon"></i></summary>
         <div class="breakdown" id="cap-rows"></div>
-      </article>
-      <article class="card">
-        <div class="card-head"><h2>Agenda Slots</h2><span class="muted" id="agenda-total"></span></div>
+      </details>
+      <details class="card fold" open>
+        <summary class="card-head"><h2>Agenda Slots</h2><span class="muted" id="agenda-total"></span><i data-lucide="chevron-down" class="fold-icon"></i></summary>
         <div class="breakdown" id="agenda-rows"></div>
-      </article>
+      </details>
     </section>
 
-    <section class="card">
-      <div class="card-head">
+    <details class="card fold pipeline-card">
+      <summary class="card-head">
         <h2>Pipelines</h2>
+        <i data-lucide="chevron-down" class="fold-icon"></i>
+      </summary>
+      <div class="card-toolbar">
         <div class="tabs" role="tablist" aria-label="Pipeline board">
           <button class="tab active" data-board="speakers" role="tab" aria-selected="true" type="button">Speakers</button>
           <button class="tab" data-board="sponsors" role="tab" aria-selected="false" type="button">Sponsors</button>
         </div>
       </div>
       <div class="kanban" id="kanban"></div>
-    </section>
+    </details>
 
     <section class="grid-2">
-      <article class="card">
-        <div class="card-head"><h2>Post-Event Feedback</h2><span class="chip">Simulated</span></div>
+      <details class="card fold">
+        <summary class="card-head"><h2>Post-Event Feedback</h2><span class="chip">Simulated</span><i data-lucide="chevron-down" class="fold-icon"></i></summary>
         <div class="feedback-top" id="feedback-top"></div>
         <div class="table-list" id="feedback-bars"></div>
-      </article>
-      <article class="card">
-        <div class="card-head"><h2>Budget by Category</h2><span class="muted" id="budget-total"></span></div>
-        <div class="table-list" id="budget-bars"></div>
+      </details>
+      <details class="card fold">
+        <summary class="card-head"><h2>Budget by Category</h2><span class="muted" id="budget-total"></span><i data-lucide="chevron-down" class="fold-icon"></i></summary>
+        <div class="budget-list" id="budget-bars"></div>
         <div class="ops" id="ops"></div>
-      </article>
+      </details>
     </section>
 
     <footer class="footnote">

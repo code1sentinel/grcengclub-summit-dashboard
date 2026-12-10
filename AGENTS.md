@@ -83,7 +83,7 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 - The Realtime secret is server-only. The browser gets only a sealed query from `POST /api/live/registrations`. Keep names and emails out of live queries.
 - No login yet, and it only listens on 127.0.0.1. Don't host it or load real attendee data until auth and viewers are decided (see `docs/adr/0001-neon-postgres-and-realtime.md`).
 - No new outbound calls without an ADR in `docs/adr/`. No AI keys anywhere.
-- Design: the official Club guide wins ([GRCEngClub/design-system](https://github.com/GRCEngClub/design-system) `BRAND.md`). `docs/DESIGN.md` restates it for this app. Self-hosted Inter, Lucide without icon wells, no emoji, 12px cards with no shadow, 8px buttons with the official orange CTA glow.
+- Design: the official Club guide wins ([GRCEngClub/design-system](https://github.com/GRCEngClub/design-system) `BRAND.md`). `docs/DESIGN.md` restates it for this app, including 1080p screen-share deviations (less orange, larger captions, raised muted grey). Self-hosted Inter, Lucide without icon wells, no emoji, 12px cards with no shadow, 8px buttons with the official orange CTA glow.
 
 ## Git workflow (shared repo)
 
