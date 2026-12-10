@@ -230,6 +230,52 @@
     return window.matchMedia(MOBILE_MQ).matches;
   }
 
+  function getRegisterUrl() {
+    var cfg = window.SUMMIT_DASHBOARD_CONFIG || {};
+    return cfg.registerUrl ? String(cfg.registerUrl).trim() : "";
+  }
+
+  function registerCtaHtml(opts) {
+    var url = getRegisterUrl();
+    var extra = opts && opts.extraClass ? " " + opts.extraClass : "";
+    if (url) {
+      return '<a class="btn btn-primary' + extra + '" id="' + escapeHtml(opts.id) +
+        '" href="' + escapeHtml(url) + '">Register</a>';
+    }
+    return '<button type="button" class="btn btn-primary is-soon' + extra +
+      '" id="' + escapeHtml(opts.id) + '" disabled>Registration opens soon</button>';
+  }
+
+  function isPublicAgendaRow(a) {
+    if (!a || a.Status !== "Filled") return false;
+    var type = String(a["Session type"] || "");
+    if (type === "Break") return false;
+    if (type === "Housekeeping") {
+      var title = String(a["Session title"] || "").toLowerCase();
+      return /opening/.test(title) && !/close|welcome back/.test(title);
+    }
+    return true;
+  }
+
+  function speakerOrgMap(speakers) {
+    var map = {};
+    (speakers || []).forEach(function (s) {
+      if (s["Speaker ID"]) map[s["Speaker ID"]] = s.Organization || "";
+    });
+    return map;
+  }
+
+  function firstSpeakerOrg(row, orgs) {
+    var ids = String(row["Speaker ID"] || "").split(";").map(function (id) {
+      return id.trim();
+    }).filter(Boolean);
+    var i;
+    for (i = 0; i < ids.length; i++) {
+      if (orgs[ids[i]]) return orgs[ids[i]];
+    }
+    return "";
+  }
+
   function lucideSvg(name) {
     var paths = {
       "log-in": '<path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>'
@@ -596,10 +642,9 @@
      PUBLIC VIEW rendering
      ----------------------------------------------------------------------- */
 
-  function renderPublicProgramme(agenda) {
-    var filledRows = (agenda || []).filter(function (a) {
-      return a.Status === "Filled";
-    });
+  function renderPublicProgramme(agenda, speakers) {
+    var filledRows = (agenda || []).filter(isPublicAgendaRow);
+    var orgs = speakerOrgMap(speakers);
 
     // Collect unique day labels in sheet order
     var days = [];
@@ -614,7 +659,6 @@
       state.selectedDay = "all";
     }
 
-    // Render Day 1 / Day 2 filter controls
     var filterRoot = document.getElementById("programme-filters");
     var filterItems = [{ value: "all", label: "All days" }].concat(days.map(function (d) {
       return { value: d, label: shortDayLabel(d) };
@@ -630,23 +674,11 @@
       ? filledRows
       : filledRows.filter(function (a) { return a["Day label"] === state.selectedDay; });
 
-    var sessionCount = visible.filter(function (a) {
-      return a["Session type"] !== "Housekeeping" && a["Session type"] !== "Break";
-    }).length;
-    var housekeepingCount = visible.filter(function (a) {
-      return a["Session type"] === "Housekeeping";
-    }).length;
     var scopeLabel = state.selectedDay === "all"
       ? "Published programme"
       : shortDayLabel(state.selectedDay);
-    var programmeMetaParts = [
-      scopeLabel,
-      sessionCount + " " + (sessionCount === 1 ? "session" : "sessions")
-    ];
-    if (housekeepingCount > 0) {
-      programmeMetaParts.push(housekeepingCount + " housekeeping");
-    }
-    document.getElementById("public-programme-meta").textContent = programmeMetaParts.join(" · ");
+    document.getElementById("public-programme-meta").textContent =
+      scopeLabel + " · " + visible.length + " " + (visible.length === 1 ? "session" : "sessions");
 
     var tableRoot = document.getElementById("public-programme");
     if (!visible.length) {
@@ -654,39 +686,52 @@
       return;
     }
 
-    var desktopTable =
-      "<table><thead><tr>" +
-      "<th>Slot</th>" +
-      (state.selectedDay === "all" ? "<th>Day</th>" : "") +
-      "<th>Time</th>" +
-      "<th>Track</th>" +
-      "<th>Session</th>" +
-      "<th>Speaker</th>" +
-      "<th>Room</th>" +
-      "<th>Status</th>" +
-      "</tr></thead><tbody>" +
-      visible.map(function (a) {
-        var dayCol = state.selectedDay === "all"
-          ? '<td><div class="cell-stack"><span>' + escapeHtml(shortDayLabel(a["Day label"])) + '</span><span class="cell-sub tabular">' + escapeHtml(a.Date || "") + "</span></div></td>"
-          : "";
-        return "<tr>" +
-          "<td>" + tagChip(a["Slot ID"]) + "</td>" +
-          dayCol +
-          '<td class="cell-mono">' + escapeHtml(a.Start) + "–" + escapeHtml(a.End) + "</td>" +
-          "<td>" + tagChip(a.Track) + "</td>" +
-          '<td><div class="cell-stack"><span>' + escapeHtml(a["Session title"]) + '</span><span class="cell-sub">' + escapeHtml(a["Session type"]) + "</span></div></td>" +
-          '<td class="cell-muted">' + escapeHtml(a["Speaker name"] || "—") + "</td>" +
-          '<td class="cell-muted">' + escapeHtml(a.Room || "—") + "</td>" +
-          "<td>" + statusCell(a.Status) + "</td>" +
-          "</tr>";
-      }).join("") +
-      "</tbody></table>";
+    function sessionRow(a) {
+      var org = firstSpeakerOrg(a, orgs);
+      var speaker = a["Speaker name"] || "";
+      return '<article class="prog-grid-row">' +
+        '<div class="prog-time">' + escapeHtml(a.Start) + "–" + escapeHtml(a.End) + "</div>" +
+        '<div class="prog-title">' + escapeHtml(a["Session title"]) + "</div>" +
+        '<div class="prog-speaker">' +
+          (speaker ? '<div class="prog-speaker-name">' + escapeHtml(speaker) + "</div>" : "") +
+          (org ? '<div class="cell-sub">' + escapeHtml(org) + "</div>" : "") +
+        "</div>" +
+        '<div class="prog-room">' + escapeHtml(a.Room || "—") + "</div>" +
+        "<div class=\"prog-track\">" + tagChip(a.Track) + "</div>" +
+      "</article>";
+    }
+
+    var desktopBlocks;
+    if (state.selectedDay === "all") {
+      desktopBlocks = days.map(function (day) {
+        var rows = visible.filter(function (a) { return a["Day label"] === day; });
+        if (!rows.length) return "";
+        return '<div class="prog-day-block">' +
+          '<h3 class="prog-day-label">' + escapeHtml(shortDayLabel(day)) + "</h3>" +
+          '<div class="prog-grid-head"><span>Time</span><span>Session</span><span>Speaker</span><span>Room</span><span>Track</span></div>' +
+          rows.map(sessionRow).join("") +
+          "</div>";
+      }).join("");
+    } else {
+      desktopBlocks =
+        '<div class="prog-day-block">' +
+        '<div class="prog-grid-head"><span>Time</span><span>Session</span><span>Speaker</span><span>Room</span><span>Track</span></div>' +
+        visible.map(sessionRow).join("") +
+        "</div>";
+    }
 
     var mobileRows = state.expandProgramme ? visible : visible.slice(0, MOBILE_PROG_CAP);
     var mobileExtra = visible.length - mobileRows.length;
+    var lastDay = "";
     var mobileList = mobileRows.map(function (a) {
-      var sub = [a["Speaker name"], a.Room].filter(Boolean).join(" · ") || a["Session type"] || "";
-      return '<article class="prog-row">' +
+      var heading = "";
+      if (state.selectedDay === "all" && a["Day label"] && a["Day label"] !== lastDay) {
+        lastDay = a["Day label"];
+        heading = '<h3 class="prog-day-label">' + escapeHtml(shortDayLabel(lastDay)) + "</h3>";
+      }
+      var sub = [a["Speaker name"], a.Room].filter(Boolean).join(" · ");
+      return heading +
+        '<article class="prog-row">' +
         '<div class="prog-time">' + escapeHtml(a.Start) + "–" + escapeHtml(a.End) + "</div>" +
         "<div>" +
         '<div class="prog-title">' + escapeHtml(a["Session title"]) + "</div>" +
@@ -699,7 +744,7 @@
     }
 
     tableRoot.innerHTML =
-      '<div class="prog-desktop">' + desktopTable + "</div>" +
+      '<div class="prog-desktop">' + desktopBlocks + "</div>" +
       '<div class="prog-mobile">' + mobileList + "</div>";
   }
 
@@ -708,59 +753,26 @@
     var k = computeKpis(data, settings);
 
     fillEventMeta("public", settings);
+    var tagline = settings["Event name"] || "GRC Engineering Club Summit 2027";
+    var taglineEl = document.getElementById("public-tagline");
+    if (taglineEl) taglineEl.textContent = tagline;
     document.getElementById("public-days-to-event").textContent =
       k.catalog.days_to_event === "" ? "—" : formatValue(k.catalog.days_to_event, "count");
     document.getElementById("public-date-caption").textContent = "days to event";
 
-    // Tier summary for public sponsors KPI (no dollar amounts)
+    document.getElementById("public-register-cta").innerHTML = registerCtaHtml({ id: "btn-register" });
+    document.getElementById("sticky-register-cta").innerHTML = registerCtaHtml({ id: "btn-sticky-register" });
+    var stickyName = document.getElementById("sticky-event-name");
+    var stickyDate = document.getElementById("sticky-date");
+    if (stickyName) stickyName.textContent = "anti checkbox summit";
+    if (stickyDate) stickyDate.textContent = document.getElementById("public-event-date").textContent;
+
     var committedSponsors = (data.sponsors || []).filter(function (s) {
       return s["Pipeline stage"] === "Committed";
     });
-    var tierCounts = {};
-    committedSponsors.forEach(function (s) {
-      var t = s.Tier || "Sponsor";
-      tierCounts[t] = (tierCounts[t] || 0) + 1;
-    });
-    var tierOrder = ["Title", "Gold", "Silver", "Community"];
-    var extraTiers = Object.keys(tierCounts).filter(function (t) {
-      return tierOrder.indexOf(t) === -1;
-    }).sort();
-    var tierSummary = tierOrder.concat(extraTiers).filter(function (t) { return tierCounts[t]; }).map(function (t) {
-      return tierCounts[t] + " " + t;
-    }).join(" · ");
 
-    var unfilled = k.catalog.agenda_slots_unfilled;
-    document.getElementById("public-kpis").innerHTML = [
-      statCard({
-        label: "Registrations",
-        value: formatValue(k.catalog.registrations_total, "count"),
-        sub: k.catalog.registrations_target ? "/ " + formatValue(k.catalog.registrations_target, "count") : "",
-        foot: "+" + formatValue(k.catalog.registrations_last_7d, "count") + " this week"
-      }),
-      statCard({
-        label: "Speakers confirmed",
-        value: formatValue(k.catalog.speakers_confirmed, "count"),
-        sub: k.targets.speakers ? "/ " + formatValue(k.targets.speakers, "count") : "",
-        foot: formatValue(k.catalog.speakers_accepted, "count") + " awaiting"
-      }),
-      statCard({
-        label: "Published sessions",
-        value: formatValue(k.catalog.agenda_slots_filled, "count"),
-        sub: k.catalog.agenda_slots_planned ? "/ " + formatValue(k.catalog.agenda_slots_planned, "count") : "",
-        foot: formatValue(unfilled, "count") + " unfilled",
-        attention: unfilled > 0
-      }),
-      statCard({
-        label: "Confirmed sponsors",
-        value: formatValue(k.catalog.sponsors_committed_count, "count"),
-        foot: tierSummary || "Committed organisations"
-      })
-    ].join("");
+    renderPublicProgramme(data.agenda, data.speakers);
 
-    // Published Filled programme
-    renderPublicProgramme(data.agenda);
-
-    // Confirmed speakers only (never Email or internal asset tracking)
     var confirmedSpeakers = (data.speakers || []).filter(function (s) {
       return s.Status === "Confirmed";
     });
@@ -768,14 +780,12 @@
       "Confirmed speakers · " + confirmedSpeakers.length + " on programme";
     var speakersRoot = document.getElementById("public-speakers");
     if (!confirmedSpeakers.length) {
-      speakersRoot.innerHTML = '<div class="card"><p class="empty-state">No confirmed speakers published yet.</p></div>';
+      speakersRoot.innerHTML = '<p class="empty-state">No confirmed speakers published yet.</p>';
     } else {
       var speakerCards = confirmedSpeakers.map(function (s) {
-        var metaParts = [s.Organization, s.Country].filter(Boolean).join(" · ");
         return '<article class="card speaker-card">' +
-          '<div class="speaker-card-head">' + tagChip(s["Speaker ID"]) + tagChip(s.Track) + "</div>" +
-          '<div><div class="speaker-name">' + escapeHtml(s["Full name"]) + '</div><div class="speaker-org">' + escapeHtml(metaParts) + "</div></div>" +
-          '<p class="speaker-talk">' + escapeHtml(s["Proposed session title"]) + "</p>" +
+          '<div class="speaker-name">' + escapeHtml(s["Full name"]) + "</div>" +
+          '<div class="speaker-org">' + escapeHtml(s.Organization || "") + "</div>" +
           "</article>";
       }).join("");
       var speakerShown = state.expandSpeakers ? confirmedSpeakers : confirmedSpeakers.slice(0, MOBILE_CHIP_CAP);
@@ -795,7 +805,6 @@
         '<div class="speakers-mobile chip-grid">' + speakerChips + "</div>";
     }
 
-    // Confirmed sponsors only (never dollar amounts or unannounced pipeline)
     var tierRank = { Title: 0, Gold: 1, Silver: 2, Community: 3 };
     var sortedSponsors = committedSponsors.slice().sort(function (a, b) {
       var ra = tierRank[a.Tier] != null ? tierRank[a.Tier] : 99;
@@ -807,14 +816,23 @@
       "Confirmed sponsors · " + sortedSponsors.length + (sortedSponsors.length === 1 ? " organisation" : " organisations");
     var sponsorsRoot = document.getElementById("public-sponsors");
     if (!sortedSponsors.length) {
-      sponsorsRoot.innerHTML = '<div class="card"><p class="empty-state">No confirmed sponsors published yet.</p></div>';
+      sponsorsRoot.innerHTML = '<p class="empty-state">No confirmed sponsors published yet.</p>';
     } else {
-      var sponsorCards = sortedSponsors.map(function (s) {
-        return '<article class="card sponsor-card">' +
-          '<div class="sponsor-card-top">' + tagChip(s["Sponsor ID"]) + tagChip(s.Tier) + "</div>" +
-          '<div class="sponsor-name">' + escapeHtml(s.Organization) + "</div>" +
-          "<div>" + statusCell("Confirmed") + "</div>" +
-          "</article>";
+      var grouped = [];
+      sortedSponsors.forEach(function (s) {
+        var tier = s.Tier || "Sponsor";
+        if (!grouped.length || grouped[grouped.length - 1].tier !== tier) {
+          grouped.push({ tier: tier, items: [s] });
+        } else {
+          grouped[grouped.length - 1].items.push(s);
+        }
+      });
+      var sponsorDesktop = grouped.map(function (g) {
+        return '<div class="sponsor-tier">' +
+          '<h3 class="sponsor-tier-label">' + escapeHtml(g.tier) + "</h3>" +
+          '<div class="sponsor-name-list">' + g.items.map(function (s) {
+            return '<span class="sponsor-pill">' + escapeHtml(s.Organization) + "</span>";
+          }).join("") + "</div></div>";
       }).join("");
       var sponsorShown = state.expandSponsors ? sortedSponsors : sortedSponsors.slice(0, MOBILE_CHIP_CAP);
       var sponsorExtra = sortedSponsors.length - sponsorShown.length;
@@ -829,18 +847,9 @@
           sponsorExtra + " more</button>";
       }
       sponsorsRoot.innerHTML =
-        '<div class="sponsors-desktop grid-4">' + sponsorCards + "</div>" +
+        '<div class="sponsors-desktop">' + sponsorDesktop + "</div>" +
         '<div class="sponsors-mobile chip-grid">' + sponsorChips + "</div>";
     }
-
-    // Cumulative trend with a dashed target line. KPI strip already shows
-    // the registered / last-7-days figures, so those are not repeated here.
-    document.getElementById("public-reg-chart").innerHTML = trendChart(
-      data.registrations,
-      k.catalog.registrations_target
-    );
-    document.getElementById("public-reg-progress").innerHTML = "";
-    document.getElementById("public-reg-caption").textContent = "";
   }
 
   /* -----------------------------------------------------------------------
@@ -929,6 +938,49 @@
         attention: Boolean(attentionIds[id] && Number(value) > 0)
       });
     }).join("");
+
+    var committedSponsors = (data.sponsors || []).filter(function (s) {
+      return s["Pipeline stage"] === "Committed";
+    });
+    var tierCounts = {};
+    committedSponsors.forEach(function (s) {
+      var t = s.Tier || "Sponsor";
+      tierCounts[t] = (tierCounts[t] || 0) + 1;
+    });
+    var tierOrder = ["Title", "Gold", "Silver", "Community"];
+    var extraTiers = Object.keys(tierCounts).filter(function (t) {
+      return tierOrder.indexOf(t) === -1;
+    }).sort();
+    var tierSummary = tierOrder.concat(extraTiers).filter(function (t) { return tierCounts[t]; }).map(function (t) {
+      return tierCounts[t] + " " + t;
+    }).join(" · ");
+    var unfilled = k.catalog.agenda_slots_unfilled;
+    document.getElementById("admin-pipeline-kpis").innerHTML = [
+      statCard({
+        label: "Registrations",
+        value: formatValue(k.catalog.registrations_total, "count"),
+        sub: k.catalog.registrations_target ? "/ " + formatValue(k.catalog.registrations_target, "count") : "",
+        foot: "+" + formatValue(k.catalog.registrations_last_7d, "count") + " this week"
+      }),
+      statCard({
+        label: "Speakers confirmed",
+        value: formatValue(k.catalog.speakers_confirmed, "count"),
+        sub: k.targets.speakers ? "/ " + formatValue(k.targets.speakers, "count") : "",
+        foot: formatValue(k.catalog.speakers_accepted, "count") + " awaiting"
+      }),
+      statCard({
+        label: "Published sessions",
+        value: formatValue(k.catalog.agenda_slots_filled, "count"),
+        sub: k.catalog.agenda_slots_planned ? "/ " + formatValue(k.catalog.agenda_slots_planned, "count") : "",
+        foot: formatValue(unfilled, "count") + " unfilled",
+        attention: unfilled > 0
+      }),
+      statCard({
+        label: "Confirmed sponsors",
+        value: formatValue(k.catalog.sponsors_committed_count, "count"),
+        foot: tierSummary || "Committed organisations"
+      })
+    ].join("");
 
     // Speaker pipeline (flat 4px bars, orange on primary Confirmed bar)
     var pipe = [
@@ -1189,6 +1241,8 @@
       "admin-status-text",
       "admin-status-actions",
       "admin-kpis",
+      "admin-pipeline-kpis",
+      "admin-source-note",
       "speaker-pipeline",
       "agenda-bars",
       "agenda-table",
@@ -1417,7 +1471,16 @@
     var adminDash = document.getElementById("admin-dashboard");
     var exampleBanner = document.getElementById("example-banner");
     var badge = document.getElementById("topbar-data-badge");
-    var sourceNote = document.getElementById("source-note");
+    var adminSourceNote = document.getElementById("admin-source-note");
+    var sessionChip = document.getElementById("topbar-session");
+    var stickyBar = document.getElementById("public-sticky-bar");
+    var topbarTitle = document.getElementById("topbar-title");
+
+    document.body.classList.toggle("is-public-view", !isAdmin);
+    document.body.classList.toggle("is-admin-view", isAdmin);
+    if (sessionChip) sessionChip.hidden = !isAdmin;
+    if (stickyBar) stickyBar.hidden = isAdmin;
+    if (topbarTitle) topbarTitle.textContent = isAdmin ? "Admin" : "Summit 2027";
 
     navPublic.classList.toggle("is-active", !isAdmin);
     navAdmin.classList.toggle("is-active", isAdmin);
@@ -1463,7 +1526,11 @@
       isExampleData = prov.anyExample || /example/i.test(dataLabel);
     }
 
-    exampleBanner.hidden = !isExampleData;
+    if (!isAdmin) {
+      exampleBanner.hidden = prov.mode !== "example";
+    } else {
+      exampleBanner.hidden = true;
+    }
 
     badge.className = "tag";
     if (isAdmin && adminAuthed) {
@@ -1481,26 +1548,32 @@
     var eventTitle = activeSettings["Event name"] || "GRC Engineering Club Summit 2027";
     document.title = eventTitle + " · " + (isAdmin ? "Admin view" : "Public view");
 
-    if (isAdmin && adminAuthed) {
-      sourceNote.innerHTML =
+    if (!adminSourceNote) return;
+    if (!isAdmin) {
+      adminSourceNote.innerHTML = "";
+      return;
+    }
+    if (adminAuthed) {
+      adminSourceNote.innerHTML =
         "Admin view loaded from your private Google Sheet via <code>values:batchGet</code> " +
-        "(<code>Registrations!A3:H5000</code> only: Attendee name and Email are never downloaded).";
-    } else if (isAdmin && authConfigured) {
-      sourceNote.innerHTML =
+        "(<code>Registrations!A3:H5000</code> only: Attendee name and Email are never downloaded). " +
+        "Publishing a Google Sheet to the web makes it public — only publish non-sensitive aggregates.";
+    } else if (authConfigured) {
+      adminSourceNote.innerHTML =
         "Admin view is gated by Google Sign-In. Sign in with an account shared on the summit Google Sheet.";
     } else if (prov.mode === "example") {
-      sourceNote.innerHTML =
+      adminSourceNote.innerHTML =
         "Showing bundled EXAMPLE DATA from <code>web-app/data/</code>. " +
         "Configure <code>googleAuth</code> in <code>web-app/config.js</code> for private Admin sign-in, " +
-        "or non-sensitive aggregate <code>csvUrls</code> for Public view. Sources: " +
+        "or non-sensitive aggregate <code>csvUrls</code> for Public view, and set <code>registerUrl</code> for the attendee Register button. Sources: " +
         escapeHtml(state.publicSources.join(", ")) + ".";
     } else if (prov.mode === "mixed") {
-      sourceNote.innerHTML =
+      adminSourceNote.innerHTML =
         "Showing a mix of published-to-web CSV URLs and bundled EXAMPLE DATA from <code>web-app/data/</code>. " +
         "Recheck that published tabs contain no personal data. Sources: " +
         escapeHtml(state.publicSources.join(", ")) + ".";
     } else {
-      sourceNote.innerHTML =
+      adminSourceNote.innerHTML =
         "Loaded all active tabs from published-to-web URLs in <code>config.js</code>. " +
         "Recheck that those tabs contain no personal data. Sources: " +
         escapeHtml(state.publicSources.join(", ")) + ".";
@@ -1537,7 +1610,7 @@
       state.dayChosen = true;
       state.expandProgramme = false;
       state.selectedDay = btn.getAttribute("data-day") || "all";
-      renderPublicProgramme(state.publicData.agenda);
+      renderPublicProgramme(state.publicData.agenda, state.publicData.speakers);
     });
 
     document.getElementById("view-public").addEventListener("click", function (ev) {

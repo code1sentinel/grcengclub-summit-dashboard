@@ -122,6 +122,7 @@ Open `web-app/config.js` and fill in `googleAuth` with your Client ID and Spread
 
 ```js
 window.SUMMIT_DASHBOARD_CONFIG = {
+  registerUrl: "",
   googleAuth: {
     clientId: "YOUR_OAUTH_WEB_CLIENT_ID.apps.googleusercontent.com",
     spreadsheetId: "YOUR_GOOGLE_SPREADSHEET_ID"
