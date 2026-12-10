@@ -902,8 +902,14 @@ details.fold[open] > summary .fold-icon { transform: rotate(180deg); }
   .event-actions { flex-direction: column; align-items: flex-start; }
   .event-countdown { text-align: left; }
   .event-countdown .big-number { font-size: 28px; }
-  .event-meta { margin-top: 4px; gap: var(--space-2); }
-  .event-meta span:nth-child(n+2) { display: none; }
+  .event-meta {
+    display: block;
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+  .event-meta svg { display: none; }
+  .event-meta span { display: inline; }
+  .event-meta > span + span::before { content: " · "; }
   .lockup-wordmark {
     font-size: clamp(20px, 5.6vw, 28px);
     flex-wrap: wrap;
