@@ -3,12 +3,12 @@
 import { createRealtimeClient } from "@neon/realtime/client";
 import {
   createIcons, Calendar, MapPin, Globe, UserPlus, ChevronDown,
-  Star, Radio, Activity,
+  SquareX, Star, Radio, Activity,
 } from "lucide";
 
 const ICONS = {
   Calendar, MapPin, Globe, UserPlus, ChevronDown,
-  Star, Radio, Activity,
+  SquareX, Star, Radio, Activity,
 };
 const icons = () => createIcons({ icons: ICONS });
 const $ = (id) => document.getElementById(id);

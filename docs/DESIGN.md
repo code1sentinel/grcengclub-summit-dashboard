@@ -7,7 +7,7 @@ The **official GRC Engineering Club brand guide wins**. Source: [GRCEngClub/desi
 - Surfaces: page `#0D0D0D`, alt/panel `#1A1A1A`, cards `#2A2A2A`, borders `#3A3A3A`.
 - Orange `#E8650A`; hover `#FF8533`; pressed `#C45200`; tint `rgba(232,101,10,0.10)`.
 - Text `#F5F5F5`, high-emphasis / CTA labels `#FFFFFF`. Official muted `#A0A0A0` is raised to `#C4C4C4` on this dashboard (see 1080p deviations).
-- Inter only, self-hosted woff2 (no Google Fonts). Weights 400–900 as specified; 500/600 for nav and labels; 700 uppercase tracked eyebrows; 800/900 for display figures. The `anti checkbox` summit lockup is lowercase Inter **400** (one step up from the merch 300 so it holds up on a 1080p screen share).
+- Inter only, self-hosted woff2 (no Google Fonts). Weights 400–900 as specified; 500/600 for nav and labels; 700 uppercase tracked eyebrows; 800/900 for display figures.
 - Radii: buttons 8px (`rounded-lg`), cards 12px (`rounded-xl`), chips/pills full.
 - Cards: 12px radius, 1px `#3A3A3A` border, hover `border-color: orange/50`, **no card shadow**. CTA buttons use the official orange glow (`--shadow-cta`).
 - Icons: Lucide line icons, stroke 1.5, 16–20px, orange or muted. **No circular icon wells.** Never red, green or blue.
@@ -16,7 +16,10 @@ The **official GRC Engineering Club brand guide wins**. Source: [GRCEngClub/desi
 - Buttons: 14px/700, white on orange, 8px radius, orange glow on rest and hover.
 - Name is always exactly "GRC Engineering Club".
 - Nav mark: `app/client/public/logo.jpeg` at 40px with an 8px mask, plus the text wordmark. Same file is the favicon. Do not hotlink the design-system repo.
-- Event title is a text lockup: Inter 400 lowercase `anti checkbox`, then `summit`, then date and location already in the app.
+- Event title is a text lockup (Inter only, no image files). Compare with `?lockup=a|b|c` until the owner picks one. Default is **A**.
+  - **A** (default) — orange uppercase tracked eyebrow `SUMMIT 2027` over Inter 600 white lowercase `anti checkbox` (`letter-spacing: -0.02em`), then the date/location row.
+  - **B** — one-line wordmark: `anti checkbox` in white and `summit` in `#E8650A`, Inter 700, same size, baseline-aligned.
+  - **C** — B plus a Lucide `square-x` in orange at cap height, a crossed-checkbox nod to the name. No icon well.
 - The neon brand mark is cover-only and is not repeated on this dashboard (it is the same 1024px file as `logo.jpeg` today, and a second copy would sit on the KPI row).
 
 ## Layout references (Mobbin)
@@ -42,7 +45,7 @@ The organiser page is mainly **screen-shared at 1920×1080**. Where an official 
 | Orange eyebrows, chips, secondary figures | Orange only for **headline KPI numbers**, the **CTA**, and **attention** (overdue, open risks, unfilled agenda) | Too much orange on a dense ops board; secondary figures are white / `#F5F5F5` |
 | Stat labels 11px | Body and captions **≥ 14px**, axis labels **≥ 12px** | 11px dies on a 1080p share |
 | Featurebase Registered / Last 7 days / Spots strip above the chart | Removed | Duplicated the KPI row; chart has a dashed **Target** line instead |
-| Inter 300 merch lockup | Inter **400**, still lowercase | One weight heavier so `anti checkbox` holds |
+| Inter 300 merch lockup, small grey `summit` | Temporary `?lockup=` `a` / `b` / `c` (default **A**: orange `SUMMIT 2027` eyebrow over Inter 600 `anti checkbox`) | Light stacked title read as unfinished on a 1080p share |
 | Full pipeline columns, horizontal scroll | All columns visible at 1440 and 1080p; **3 cards + “+N more”**; Declined / Withdrawn narrower and muted | Screen-share must show the whole board |
 | Featurebase fill-behind-label budget rows | Thin **7px** bars, label left, amount right in tabular figures | Labels inside bars fail at 1080p |
 
