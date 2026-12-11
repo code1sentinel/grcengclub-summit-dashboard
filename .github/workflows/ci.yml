@@ -41,7 +41,7 @@ jobs:
       - name: Validate workbook
         run: python3 scripts/validate.py
 
-      - name: Example-data, empty config, fail-closed webhook
+      - name: Example-data, empty config, brand tokens, fail-closed webhook
         run: python3 scripts/repo_gates.py
 
       - name: Prove gates fail on planted bad input

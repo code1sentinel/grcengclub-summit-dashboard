@@ -65,7 +65,7 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 
 ## Web app
 
-- Static: `index.html`, `styles.css`, `app.js`, `config.js`. No build step, no npm package.
+- Static: `index.html`, `styles.css`, `brand.css`, `app.js`, `config.js`. No build step, no npm package. `brand.css` is a generated copy of `shared/brand.css`.
 - Dual hash-routed views: **Public view** (`#public`, default — attendee-facing hero, published programme, confirmed speakers and sponsors) and **Admin view** (`#admin` — full organiser operations and pipeline metrics). The public header has no Admin toggle; organisers open `#admin` directly. Set `registerUrl` in `config.js` for the Register button.
 - Serve it locally with `python3 -m http.server 8000` from `web-app/` (opening the file as `file://` will fail CSV fetches).
 - `config.js` `googleAuth` (`clientId`, `spreadsheetId`) connects `#admin` privately via Google Identity Services OAuth + Sheets API v4 `values:batchGet`, requesting `Registrations!A3:H5000` only so columns `I` (`Attendee name`) and `J` (`Email`) are never downloaded. See `docs/GOOGLE_AUTH_SETUP.md`.
@@ -77,19 +77,20 @@ Formulas use direct `Config!$B$n` references so they still work if named ranges 
 - Small pull requests, one concern each. Use the PR template.
 - Do not force-push `main`.
 - Pull before you branch. Wait for review before merging unless the owner says otherwise.
-- PRs and pushes to `main` run `.github/workflows/ci.yml` (gitleaks, `scripts/validate.py`, example-email and empty-config gates, fail-closed webhook check). `pages.yml` deploys the web app only after that CI job succeeds.
+- PRs and pushes to `main` run `.github/workflows/ci.yml` (gitleaks, `scripts/validate.py`, example-email and empty-config gates including `registerUrl`, brand-token copies, fail-closed webhook check). `pages.yml` deploys the web app only after that CI job succeeds.
 - More detail for Claude Code users is in `docs/USING_WITH_CLAUDE_CODE.md`.
 
 ## Style
 
 - Write for a learner: short sentences, copy-paste prompts, “what you should see”, and a common fix.
-- Use the official `GRCEngClub/design-system` palette and tokens in `web-app/`; do not add GRC Engineering Club logos or invented brand colours. The event name is enough.
+- Brand tokens live in `shared/brand.css` (official `GRCEngClub/design-system` plus the 1080p exceptions in `docs/DESIGN.md`). After editing it, run `python3 scripts/sync_brand.py`. Do not add GRC Engineering Club logos or invented brand colours. The event name is enough.
 - Fictional people only, and obviously so (`@example.com`).
 - British or American spelling is fine; be consistent within a file. The existing kit uses a mix that leans British in the docs (“organisation”, “programme”) and US date order in ISO (`YYYY-MM-DD`).
 
 ## What to read next
 
 - `README.md` — overview, architecture diagram, 30-minute setup, open questions.
+- `docs/DESIGN.md` — 1080p exceptions; points at `shared/brand.css`.
 - `GUIDE_REBUILD_WITH_CLAUDE_CODE.md` — rebuild and customise the kit step by step, plus a prompt library.
 - `docs/GOOGLE_AUTH_SETUP.md` — connect Admin view (`#admin`) to a private Google Sheet via Google Sign-In.
 - `docs/USING_WITH_CLAUDE_CODE.md` — install Claude Code, clone, branch, PR, conflicts.

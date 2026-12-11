@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CI gates for example-only data, empty web-app config, and a fail-closed webhook."""
+"""CI gates for example-only data, empty web-app config, brand copies, and a fail-closed webhook."""
 
 from __future__ import annotations
 
@@ -11,6 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 CSV_DIRS = (ROOT / "template" / "csv", ROOT / "web-app" / "data")
 CONFIG_JS = ROOT / "web-app" / "config.js"
 CODE_GS = ROOT / "apps-script" / "Code.gs"
+BRAND_IMPORT_RE = re.compile(
+    r"""@import\s+(?:url\()?(?:\"brand\.css\"|'brand\.css')\)?"""
+)
+TOKEN_RE = re.compile(r"(--[A-Za-z0-9-]+)\s*:\s*([^;]+);")
 
 EMAIL_RE = re.compile(r"(?i)\b[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}\b")
 UNSAFE_SECRET_COMPARE = re.compile(
@@ -138,6 +142,20 @@ def _matching(text: str, start: int, open_ch: str, close_ch: str) -> int:
 def check_config_js(text: str, label: str) -> list[str]:
     errors: list[str] = []
     stripped = _strip_js_comments(text)
+    register = re.search(
+        r"registerUrl\s*:\s*(?:\"([^\"]*)\"|'([^']*)')", stripped
+    )
+    if not register:
+        errors.append(f"{label}: registerUrl is missing")
+    else:
+        value = (
+            register.group(1)
+            if register.group(1) is not None
+            else register.group(2)
+        )
+        if value.strip():
+            errors.append(f"{label}: registerUrl must be empty in git")
+
     google_auth = _object_after(stripped, "googleAuth")
     if google_auth is None:
         errors.append(f"{label}: googleAuth is missing")
@@ -240,6 +258,86 @@ def check_constant_time_compare(source: str, label: str) -> list[str]:
     return errors
 
 
+def parse_root_tokens(css: str) -> dict[str, str]:
+    tokens: dict[str, str] = {}
+    index = 0
+    while True:
+        match = re.search(r":root\s*\{", css[index:])
+        if not match:
+            break
+        start = index + match.end() - 1
+        close = _matching(css, start, "{", "}")
+        body = css[start + 1 : close]
+        for token in TOKEN_RE.finditer(body):
+            tokens[token.group(1)] = re.sub(r"\s+", " ", token.group(2).strip())
+        index = close + 1
+    return tokens
+
+
+def check_brand_tokens(root: Path = ROOT) -> list[str]:
+    errors: list[str] = []
+    source = root / "shared" / "brand.css"
+    copies = (
+        root / "web-app" / "brand.css",
+        root / "app" / "client" / "brand.css",
+    )
+    styles = (
+        root / "web-app" / "styles.css",
+        root / "app" / "client" / "styles.css",
+    )
+    source_label = relpath(source, root)
+    if not source.is_file():
+        return [f"{source_label}: file is missing"]
+    src_text = source.read_text(encoding="utf-8")
+    src_tokens = parse_root_tokens(src_text)
+    if not src_tokens:
+        errors.append(f"{source_label}: :root tokens are missing")
+
+    for copy in copies:
+        label = relpath(copy, root)
+        if not copy.is_file():
+            errors.append(f"{label}: missing copy of {source_label}")
+            continue
+        copy_text = copy.read_text(encoding="utf-8")
+        if copy_text == src_text:
+            continue
+        copy_tokens = parse_root_tokens(copy_text)
+        diverged = [
+            name
+            for name in sorted(set(src_tokens) | set(copy_tokens))
+            if src_tokens.get(name) != copy_tokens.get(name)
+        ]
+        if diverged:
+            errors.append(
+                f"{label}: stale copy of {source_label} ({', '.join(diverged)})"
+            )
+        else:
+            errors.append(f"{label}: stale copy of {source_label}")
+
+    for path in styles:
+        label = relpath(path, root)
+        if not path.is_file():
+            errors.append(f"{label}: file is missing")
+            continue
+        text = path.read_text(encoding="utf-8")
+        if not BRAND_IMPORT_RE.search(text):
+            errors.append(f"{label}: must @import brand.css")
+        leftover = parse_root_tokens(text)
+        for name, value in leftover.items():
+            if name in src_tokens and value != src_tokens[name]:
+                errors.append(
+                    f"{label}: token {name} diverges from {source_label} "
+                    f"({value} vs {src_tokens[name]})"
+                )
+            elif name in src_tokens:
+                errors.append(
+                    f"{label}: token {name} is redeclared; edit {source_label}"
+                )
+            else:
+                errors.append(f"{label}: token {name} is not in {source_label}")
+    return errors
+
+
 def check_repo(root: Path = ROOT) -> list[str]:
     errors: list[str] = []
     csv_dirs = (root / "template" / "csv", root / "web-app" / "data")
@@ -247,6 +345,7 @@ def check_repo(root: Path = ROOT) -> list[str]:
     code_path = root / "apps-script" / "Code.gs"
 
     errors.extend(check_example_emails(csv_dirs, root=root))
+    errors.extend(check_brand_tokens(root))
 
     if not config_path.is_file():
         errors.append(f"{relpath(config_path, root)}: file is missing")
