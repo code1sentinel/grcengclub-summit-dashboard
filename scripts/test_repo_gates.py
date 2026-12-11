@@ -16,6 +16,7 @@ from repo_gates import (  # noqa: E402
     CONFIG_JS,
     CSV_DIRS,
     ROOT,
+    check_brand_tokens,
     check_config_js,
     check_constant_time_compare,
     check_example_emails,
@@ -71,6 +72,7 @@ function requireSharedSecret_(e) {
 
 EMPTY_CONFIG = """
 window.SUMMIT_DASHBOARD_CONFIG = {
+  registerUrl: "",
   googleAuth: {
     clientId: "",
     spreadsheetId: ""
@@ -84,6 +86,7 @@ window.SUMMIT_DASHBOARD_CONFIG = {
 
 NONEMPTY_CONFIG = """
 window.SUMMIT_DASHBOARD_CONFIG = {
+  registerUrl: "",
   googleAuth: {
     clientId: "123.apps.googleusercontent.com",
     spreadsheetId: "1ABC-not-a-real-sheet"
@@ -91,6 +94,19 @@ window.SUMMIT_DASHBOARD_CONFIG = {
   csvUrls: {
     config: "",
     registrations: "https://docs.google.com/spreadsheets/d/e/FAKE/pub?output=csv"
+  }
+};
+"""
+
+NONEMPTY_REGISTER_URL = """
+window.SUMMIT_DASHBOARD_CONFIG = {
+  registerUrl: "https://example.com/tickets",
+  googleAuth: {
+    clientId: "",
+    spreadsheetId: ""
+  },
+  csvUrls: {
+    config: ""
   }
 };
 """
@@ -135,6 +151,12 @@ class ConfigGateTests(unittest.TestCase):
         errors = check_config_js(NONEMPTY_CONFIG, "config.js")
         blob = "\n".join(errors)
         self.assertIn("csvUrls.registrations", blob)
+
+    def test_nonempty_register_url_fails(self) -> None:
+        errors = check_config_js(NONEMPTY_REGISTER_URL, "config.js")
+        blob = "\n".join(errors)
+        self.assertIn("config.js", blob)
+        self.assertIn("registerUrl", blob)
 
     def test_committed_config_is_empty(self) -> None:
         text = CONFIG_JS.read_text(encoding="utf-8")
@@ -199,6 +221,60 @@ class GitleaksGateTests(unittest.TestCase):
                 + result.stdout
                 + result.stderr,
             )
+
+
+def _brand_tree(raw: str) -> Path:
+    root = Path(raw)
+    source = (
+        ":root { --grc-orange: #E8650A; --fg-1: #F5F5F5; }\n"
+        ".lockup { min-width: 0; }\n"
+    )
+    (root / "shared").mkdir()
+    (root / "web-app").mkdir()
+    (root / "app" / "client").mkdir(parents=True)
+    (root / "shared" / "brand.css").write_text(source, encoding="utf-8")
+    (root / "web-app" / "brand.css").write_text(source, encoding="utf-8")
+    (root / "app" / "client" / "brand.css").write_text(source, encoding="utf-8")
+    import_line = '@import url("brand.css");\n'
+    (root / "web-app" / "styles.css").write_text(import_line, encoding="utf-8")
+    (root / "app" / "client" / "styles.css").write_text(
+        import_line, encoding="utf-8"
+    )
+    return root
+
+
+class BrandGateTests(unittest.TestCase):
+    def test_matching_copies_are_allowed(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            self.assertEqual(check_brand_tokens(_brand_tree(raw)), [])
+
+    def test_stale_copy_fails_and_names_token(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = _brand_tree(raw)
+            (root / "web-app" / "brand.css").write_text(
+                ":root { --grc-orange: #000000; --fg-1: #F5F5F5; }\n",
+                encoding="utf-8",
+            )
+            errors = check_brand_tokens(root)
+            blob = "\n".join(errors)
+            self.assertIn("web-app/brand.css", blob)
+            self.assertIn("--grc-orange", blob)
+
+    def test_divergent_token_in_styles_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = _brand_tree(raw)
+            (root / "app" / "client" / "styles.css").write_text(
+                '@import url("brand.css");\n'
+                ":root { --grc-orange: #111111; }\n",
+                encoding="utf-8",
+            )
+            errors = check_brand_tokens(root)
+            blob = "\n".join(errors)
+            self.assertIn("app/client/styles.css", blob)
+            self.assertIn("--grc-orange", blob)
+
+    def test_committed_brand_copies_match(self) -> None:
+        self.assertEqual(check_brand_tokens(ROOT), [])
 
 
 class RepoGateTests(unittest.TestCase):

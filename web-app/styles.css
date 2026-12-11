@@ -1,6 +1,6 @@
-/* Visual design ported from neon-app app/client/ + docs/DESIGN.md.
-   Official GRC Engineering Club tokens (github.com/GRCEngClub/design-system)
-   with the 1080p readability deviations recorded in DESIGN.md.
+@import url("brand.css");
+
+/* Pages-only layout. Tokens, lockup and KPI figure/label: shared/brand.css.
    Inter is self-hosted from ./fonts. No Google Fonts, no CDN. */
 
 @font-face { font-family: "Inter"; font-weight: 300; font-display: swap; src: url("fonts/inter-300.woff2") format("woff2"); }
@@ -10,69 +10,6 @@
 @font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("fonts/inter-700.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 800; font-display: swap; src: url("fonts/inter-800.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 900; font-display: swap; src: url("fonts/inter-900.woff2") format("woff2"); }
-
-:root {
-  --grc-orange: #E8650A;
-  --grc-orange-light: #FF8533;
-  --grc-orange-dark: #C45200;
-  --grc-dark: #0D0D0D;
-  --grc-dark-alt: #1A1A1A;
-  --grc-gray: #2A2A2A;
-  --grc-gray-light: #3A3A3A;
-  --grc-text: #F5F5F5;
-  --grc-text-muted: #A0A0A0;
-  --grc-white: #FFFFFF;
-  /* Official muted is #A0A0A0. Raised for 1080p screen-share. */
-  --grc-text-muted-readable: #C4C4C4;
-
-  --fg-1: var(--grc-white);
-  --fg-2: var(--grc-text);
-  --fg-3: var(--grc-text-muted-readable);
-  --fg-accent: var(--grc-orange);
-  --bg-page: var(--grc-dark);
-  --bg-section: var(--grc-dark-alt);
-  --bg-card: var(--grc-gray);
-  --bg-tint: rgba(232, 101, 10, 0.10);
-  --border-default: var(--grc-gray-light);
-  --border-accent: var(--grc-orange);
-
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-pill: 9999px;
-
-  --shadow-cta: 0 8px 24px rgba(232, 101, 10, 0.25);
-  --shadow-cta-hover: 0 12px 32px rgba(232, 101, 10, 0.35);
-
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
-  --space-16: 64px;
-
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --text-xs: 12px;
-  --text-sm: 14px;
-  --text-base: 16px;
-  --text-lg: 18px;
-  --text-xl: 20px;
-  --text-2xl: 24px;
-  --text-3xl: 30px;
-  --text-4xl: 36px;
-  --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
-  --weight-bold: 700;
-  --weight-extrabold: 800;
-  --weight-black: 900;
-  --tracking-tight: -0.02em;
-  --tracking-wider: 0.05em;
-}
 
 *,
 *::before,
@@ -191,15 +128,6 @@ h3.card-title,
   color: var(--fg-1);
   letter-spacing: var(--tracking-tight);
   white-space: nowrap;
-}
-.brand-logo {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  object-fit: cover;
-  display: block;
-  background: var(--bg-page);
 }
 .topbar-controls {
   display: flex;
@@ -420,37 +348,6 @@ h3.card-title,
   gap: var(--space-6);
   padding: var(--space-2) 0;
 }
-.lockup { min-width: 0; }
-.lockup-wordmark {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 0.16em;
-  min-width: 0;
-  font-size: clamp(28px, 3.1vw, 40px);
-  font-weight: var(--weight-bold);
-  line-height: 1;
-  letter-spacing: var(--tracking-tight);
-  text-transform: lowercase;
-  color: var(--fg-1);
-  cursor: default;
-}
-.lockup-anti, .lockup-summit { font: inherit; }
-.lockup-anti { color: var(--fg-1); }
-.lockup-summit { color: var(--grc-orange); }
-.lockup-icon,
-.lockup-wordmark svg.lockup-icon {
-  display: block;
-  flex: none;
-  width: 0.86em;
-  height: 0.86em;
-  color: var(--grc-orange);
-  stroke-width: 2.6;
-  pointer-events: none;
-  cursor: default;
-  user-select: none;
-}
 .event-meta {
   display: flex;
   flex-wrap: wrap;
@@ -544,50 +441,13 @@ h3.card-title,
 }
 .quiet-link:hover { color: var(--fg-1); }
 
-/* Official stat: centred orange figure, uppercase muted label */
 .kpi-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--space-3);
 }
-.kpi {
-  padding: var(--space-4);
-  min-width: 0;
-  text-align: center;
-}
-.kpi .kpi-value {
-  color: var(--fg-accent);
-  font-weight: var(--weight-black);
-  font-size: 28px;
-  line-height: 1;
-  letter-spacing: var(--tracking-tight);
-  font-variant-numeric: tabular-nums;
-}
 .kpi .kpi-value.attention,
 .kpi.is-attention .kpi-value { color: var(--fg-accent); }
-.kpi .kpi-value small {
-  font-size: var(--text-sm);
-  color: var(--fg-3);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0;
-}
-.kpi .kpi-label {
-  color: var(--fg-3);
-  font-size: var(--text-sm);
-  margin-top: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-weight: var(--weight-semibold);
-}
-.kpi .delta {
-  margin-top: var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--fg-3);
-  line-height: 1.35;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 .bar-list, .breakdown, .budget-list, .table-list {
   display: flex;
